@@ -9,9 +9,6 @@ import Logo from "../../components/ui/Logo";
 import AuthShell from "../../components/auth/AuthShell";
 import useFormValidation from "../../hooks/useFormValidation";
 import { rules } from "../../lib/validation";
-import customerRoleImage from "../../assets/servicerequestperson.jpg";
-import providerRoleImage from "../../assets/electrician.jpg";
-import businessRoleImage from "../../assets/restaurant.jpg";
 
 const ROLE_OPTIONS = [
     { value: "CUSTOMER", label: "I need services" },
@@ -19,28 +16,16 @@ const ROLE_OPTIONS = [
     { value: "BUSINESS_OWNER", label: "I own a service business" }
 ];
 
-const ROLE_CREATIVE = {
-    CUSTOMER: {
-        image: customerRoleImage,
-        eyebrow: "Request any service, close to home.",
-        seed: "A customer sharing what needs fixing"
-    },
-    PROVIDER: {
-        image: providerRoleImage,
-        eyebrow: "Turn your skill into a steady income.",
-        seed: "A verified provider on the job"
-    },
-    BUSINESS_OWNER: {
-        image: businessRoleImage,
-        eyebrow: "Put your store or café on the map.",
-        seed: "A local store customers discover on QuickFix"
-    }
+const ROLE_EYEBROWS = {
+    CUSTOMER: "Request any service, close to home.",
+    PROVIDER: "Turn your skill into a steady income.",
+    BUSINESS_OWNER: "Put your store or café on the map."
 };
 
 const HIGHLIGHTS = [
-    "Create a free account in under a minute",
-    "Get matched with verified local providers",
-    "Stores and cafés can advertise products too"
+    "Choose the account type that matches your work",
+    "Providers are verified before offering services",
+    "Stores and cafés can advertise products"
 ];
 
 const INITIAL_VALUES = {
@@ -155,7 +140,7 @@ function Register() {
                 reset(INITIAL_VALUES);
 
                 setSuccess(
-                    "We emailed you a 6-digit code. Enter it on the next screen to create your account."
+                    "We emailed you a 6-digit code. Enter it on the next screen to create your account. No account exists until it is confirmed."
                 );
 
                 await new Promise((resolve) => setTimeout(resolve, 900));
@@ -175,16 +160,10 @@ function Register() {
         }
     };
 
-    const creative = ROLE_CREATIVE[values.role] || ROLE_CREATIVE.CUSTOMER;
+    const eyebrow = ROLE_EYEBROWS[values.role] || ROLE_EYEBROWS.CUSTOMER;
 
     return (
-        <AuthShell
-            image={creative.image}
-            imageSeed={creative.seed}
-            imageIcon="users"
-            eyebrow={creative.eyebrow}
-            highlights={HIGHLIGHTS}
-        >
+        <AuthShell eyebrow={eyebrow} highlights={HIGHLIGHTS}>
             <div>
                 <Logo size="lg" brand="Quick" accent="Fix" />
                 <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-slate-900">
@@ -250,7 +229,7 @@ function Register() {
                             id="email"
                             type="email"
                             name="email"
-                            placeholder="example@email.com"
+                            placeholder="Email address"
                             value={values.email}
                             onChange={handleChange}
                             onBlur={handleBlur}
@@ -267,7 +246,7 @@ function Register() {
                             id="phone"
                             type="tel"
                             name="phone"
-                            placeholder="+266 ..."
+                            placeholder="Lesotho phone number"
                             value={values.phone}
                             onChange={handleChange}
                             onBlur={handleBlur}
@@ -275,7 +254,7 @@ function Register() {
                             inputMode="tel"
                             maxLength={30}
                             error={errors.phone}
-                            hint="Required — e.g. +266 6222 2222"
+                            hint="Include your country code."
                             required
                         />
 
@@ -401,7 +380,7 @@ function Register() {
                             loading={loading}
                             className="w-full"
                         >
-                            {loading ? "Creating account..." : "Create account"}
+                            {loading ? "Sending code..." : "Send verification code"}
                         </Button>
 
                         {/* Announces validation outcomes that are not tied to a

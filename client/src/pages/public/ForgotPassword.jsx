@@ -7,12 +7,11 @@ import Logo from "../../components/ui/Logo";
 import AuthShell from "../../components/auth/AuthShell";
 import useFormValidation from "../../hooks/useFormValidation";
 import { rules } from "../../lib/validation";
-import forgotImage from "../../assets/cleaner.jpg";
 
 const HIGHLIGHTS = [
-    "We'll email you a secure reset link",
-    "New password, same trusted marketplace",
-    "Back in your dashboard within minutes"
+    "A reset link is sent to your registered email",
+    "Existing requests and jobs remain unchanged",
+    "Use the link to choose a new password"
 ];
 
 const SCHEMA = {
@@ -68,9 +67,6 @@ function ForgotPassword() {
 
     return (
         <AuthShell
-            image={forgotImage}
-            imageSeed="A friendly provider ready to lend a hand"
-            imageIcon="wrench"
             eyebrow="We'll help you back in."
             highlights={HIGHLIGHTS}
         >
@@ -108,7 +104,7 @@ function ForgotPassword() {
                                 id="email"
                                 type="email"
                                 name="email"
-                                placeholder="you@example.com"
+                                placeholder="Email address"
                                 value={formData.email}
                                 onChange={handleChange}
                                 onBlur={handleBlur}

@@ -1,12 +1,12 @@
 const VARIANT_STYLES = {
     primary:
-        "qf-btn-shine bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 bg-[length:200%_100%] bg-left text-white shadow-md shadow-indigo-500/25 focus-visible:outline-indigo-600",
+        "bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-indigo-600",
     secondary:
         "bg-slate-100 text-slate-900 hover:bg-slate-200 focus-visible:outline-slate-400",
     outline:
         "border border-slate-300 bg-white/80 text-slate-700 hover:border-slate-400 hover:bg-white focus-visible:outline-slate-400",
     danger:
-        "qf-btn-shine bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-md shadow-rose-500/25 hover:brightness-110 focus-visible:outline-rose-600",
+        "bg-rose-600 text-white shadow-sm hover:bg-rose-700 focus-visible:outline-rose-600",
     ghost:
         "bg-transparent text-slate-600 hover:bg-slate-100 focus-visible:outline-slate-400"
 };

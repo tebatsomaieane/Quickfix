@@ -417,7 +417,7 @@ function Settings() {
                                     value={profileForm.location}
                                     onChange={handleProfileChange}
                                     onBlur={handleProfileBlur}
-                                    placeholder="e.g. Maseru"
+                                    placeholder="Town or district"
                                     maxLength={255}
                                     hint="Helps providers find jobs near you."
                                 />
@@ -487,7 +487,7 @@ function Settings() {
                                     name="pin"
                                     value={emailForm.pin}
                                     onChange={handleEmailChange}
-                                    placeholder="6-digit code"
+                                    placeholder="Verification code"
                                     maxLength={6}
                                 />
                                 <div className="flex gap-2 flex-wrap">

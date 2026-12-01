@@ -13,6 +13,32 @@ import { getApiBaseUrl } from "./api";
 let source = null;
 const listeners = new Map();
 
+const safePayload = (type, payload) => {
+    if (!payload || typeof payload !== "object") {
+        return {};
+    }
+
+    if (type === "conversation") {
+        return {
+            conversationId: payload.conversationId,
+            at: payload.at
+        };
+    }
+
+    if (type === "notification") {
+        return {
+            type: typeof payload.type === "string" ? payload.type : undefined,
+            at: payload.at
+        };
+    }
+
+    if (type === "ready") {
+        return { at: payload.at };
+    }
+
+    return {};
+};
+
 const emit = (type, payload) => {
     const handlers = listeners.get(type);
 
@@ -32,6 +58,10 @@ const emit = (type, payload) => {
 const connect = () => {
     if (source) {
         return source;
+    }
+
+    if (typeof EventSource === "undefined") {
+        return null;
     }
 
     const url = `${getApiBaseUrl()}/events`;
@@ -61,7 +91,7 @@ const connect = () => {
                 payload = null;
             }
 
-            emit(type, payload);
+            emit(type, safePayload(type, payload));
         });
     });
 
@@ -86,6 +116,7 @@ export const onEvent = (type, handler) => {
 // Drop the stream (used on logout).
 export const closeStream = () => {
     if (source) {
+        source.onerror = null;
         source.close();
         source = null;
     }
@@ -93,4 +124,6 @@ export const closeStream = () => {
 
 // Whether the stream is currently connected (for UI hints/debug).
 export const isStreamConnected = () =>
-    source !== null && source.readyState === EventSource.OPEN;
+    typeof EventSource !== "undefined" &&
+    source !== null &&
+    source.readyState === EventSource.OPEN;

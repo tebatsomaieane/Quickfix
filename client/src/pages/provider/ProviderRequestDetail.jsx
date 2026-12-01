@@ -345,7 +345,7 @@ function ProviderRequestDetail() {
                             type="number"
                             min="0.01"
                             step="0.01"
-                            placeholder="e.g. 750"
+                            placeholder="Budget amount"
                             value={form.price}
                             onChange={handleChange}
                             onBlur={handleBlur}
@@ -360,7 +360,7 @@ function ProviderRequestDetail() {
                             type="number"
                             min="0.5"
                             step="0.5"
-                            placeholder="e.g. 2"
+                            placeholder="Duration in days"
                             value={form.estimated_hours}
                             onChange={handleChange}
                             onBlur={handleBlur}

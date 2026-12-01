@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
-import { gradientFor } from "../../lib/visuals";
 
 function SmartImage({
     src,
     alt = "",
     className = "",
     icon = "grid",
-    emoji,
-    seed = "",
     eager = false,
     fetchPriority,
     decoding,
@@ -28,22 +25,16 @@ function SmartImage({
         return (
             <span
                 className={[
-                    "flex items-center justify-center overflow-hidden",
+                    "flex items-center justify-center overflow-hidden bg-slate-100",
                     className
                 ].join(" ")}
-                style={{ background: gradientFor(seed) }}
+                style={style}
                 aria-label={alt}
                 role="img"
             >
-                {emoji ? (
-                    <span className="flex h-16 w-16 select-none items-center justify-center rounded-2xl bg-white/15 text-3xl shadow-lg backdrop-blur-sm">
-                        {emoji}
-                    </span>
-                ) : (
-                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 shadow-lg backdrop-blur-sm">
-                        <Icon name={icon} className="h-7 w-7 text-white/90" />
-                    </span>
-                )}
+                <span className="flex h-14 w-14 items-center justify-center rounded-xl border border-slate-200 bg-white/80 text-slate-400">
+                    <Icon name={icon} className="h-7 w-7" />
+                </span>
             </span>
         );
     }
@@ -60,8 +51,8 @@ function SmartImage({
             onError={() => setFailed(true)}
             style={{
                 opacity: loaded ? 1 : 0,
-                background: loaded ? undefined : gradientFor(seed),
-                transition: "opacity 0.5s ease, transform 0.5s ease",
+                background: loaded ? undefined : "#f1f5f9",
+                transition: "opacity 180ms ease",
                 ...style
             }}
             className={className}

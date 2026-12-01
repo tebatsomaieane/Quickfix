@@ -248,7 +248,7 @@ function CreateRequest() {
                         label="Title"
                         id="title"
                         name="title"
-                        placeholder="e.g. Leaking kitchen pipe"
+                        placeholder="Request title"
                         value={formData.title}
                         onChange={handleChange}
                         onBlur={handleBlur}
@@ -277,7 +277,7 @@ function CreateRequest() {
                         label="Location"
                         id="location"
                         name="location"
-                        placeholder="e.g. Maseru"
+                        placeholder="Town or district"
                         value={formData.location}
                         onChange={handleChange}
                         onBlur={handleBlur}
@@ -318,7 +318,7 @@ function CreateRequest() {
                             name="budget_min"
                             min="0"
                             step="0.01"
-                            placeholder="e.g. 500"
+                            placeholder="Budget amount"
                             value={formData.budget_min}
                             onChange={handleChange}
                             onBlur={handleBlur}
@@ -331,7 +331,7 @@ function CreateRequest() {
                             name="budget_max"
                             min="0"
                             step="0.01"
-                            placeholder="e.g. 1000"
+                            placeholder="Maximum budget"
                             value={formData.budget_max}
                             onChange={handleChange}
                             onBlur={handleBlur}

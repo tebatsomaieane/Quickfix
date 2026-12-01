@@ -9,7 +9,6 @@ import Logo from "../../components/ui/Logo";
 import AuthShell from "../../components/auth/AuthShell";
 import useFormValidation from "../../hooks/useFormValidation";
 import { rules } from "../../lib/validation";
-import loginHeroImage from "../../assets/electrician.jpg";
 
 const ROLE_PATHS = {
     CUSTOMER: "/customer/dashboard",
@@ -19,9 +18,9 @@ const ROLE_PATHS = {
 };
 
 const HIGHLIGHTS = [
-    "Compare offers from verified providers",
-    "Track every request and job in one place",
-    "Pay on results — rate your provider honestly"
+    "Review offers from verified providers",
+    "Track requests and jobs in one place",
+    "Leave a review after a completed job"
 ];
 
 const PIN_PATTERN = /^\d{6}$/;
@@ -203,9 +202,6 @@ function Login() {
 
     return (
         <AuthShell
-            image={loginHeroImage}
-            imageSeed="Verified electrician at work in Lesotho"
-            imageIcon="wrench"
             eyebrow="Verified professionals, close to home."
             highlights={HIGHLIGHTS}
         >
@@ -235,7 +231,7 @@ function Login() {
                                 name="pin"
                                 inputMode="numeric"
                                 autoComplete="one-time-code"
-                                placeholder="••••••"
+                                placeholder="6-digit code"
                                 value={pin}
                                 onChange={(e) => {
                                     setPin(
@@ -309,7 +305,7 @@ function Login() {
                                     id="email"
                                     type="email"
                                     name="email"
-                                    placeholder="example@email.com"
+                                    placeholder="Email address"
                                     value={formData.email}
                                     onChange={handleChange}
                                     onBlur={handleBlur}

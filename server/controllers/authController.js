@@ -11,6 +11,13 @@ const {
     isEmailConfigured,
     EmailDeliveryError
 } = require("../utils/email");
+const {
+    REGISTRATION_STATUS,
+    MAX_REGISTRATION_ATTEMPTS,
+    safeEqual,
+    canIssueSession,
+    registrationDecision
+} = require("../utils/authWorkflow");
 
 const JWT_MAX_AGE = 60 * 60 * 24; // 1 day in seconds
 
@@ -38,19 +45,6 @@ const generateOtp = () =>
 // PINs are stored as SHA-256 hashes, never plaintext.
 const hashOtp = (pin) =>
     crypto.createHash("sha256").update(pin).digest("hex");
-
-// Constant-time comparison of two token hashes.
-const safeEqual = (a, b) => {
-    if (typeof a !== "string" || typeof b !== "string") {
-        return false;
-    }
-
-    const left = Buffer.from(a);
-    const right = Buffer.from(b);
-
-    return left.length === right.length
-        && crypto.timingSafeEqual(left, right);
-};
 
 const otpExpiry = () => new Date(Date.now() + OTP_WINDOW_MINUTES * 60 * 1000);
 
@@ -245,8 +239,9 @@ const register = async (req, res) => {
         }
 
         await db.query(
-            "DELETE FROM registration_verifications WHERE email = ? AND otp_expires <= NOW()",
-            [emailValue]
+            `DELETE FROM registration_verifications
+             WHERE email = ? AND (otp_expires <= NOW() OR status = ?)`,
+            [emailValue, REGISTRATION_STATUS.CONFIRMED]
         );
 
         const [pendingRows] = await db.query(
@@ -272,8 +267,8 @@ const register = async (req, res) => {
         await db.query(
             `INSERT INTO registration_verifications
             (email, first_name, last_name, phone, password_hash, role,
-             otp_hash, otp_expires, otp_attempts)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+             otp_hash, otp_expires, otp_attempts, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`,
             [
                 emailValue,
                 firstName,
@@ -282,7 +277,8 @@ const register = async (req, res) => {
                 hashedPassword,
                 role,
                 hashOtp(verificationCode),
-                otpExpiry()
+                otpExpiry(),
+                REGISTRATION_STATUS.PENDING
             ]
         );
 
@@ -312,7 +308,7 @@ const register = async (req, res) => {
             requires_verification: true,
             email: emailValue,
             message:
-                "We emailed you a 6-digit code. Enter it to finish creating your account."
+                "We emailed you a 6-digit code. No account is created until you confirm it."
         });
     } catch (error) {
         if (isDuplicateEmailError(error)) {
@@ -533,6 +529,14 @@ const login = async (req, res) => {
 // authenticated user. Used after the password check (no 2FA), after a
 // verified login code, and once an email address is verified.
 const issueSession = (user, res, message = "Login successful") => {
+    if (!canIssueSession(user)) {
+        return res.status(403).json({
+            success: false,
+            code: "EMAIL_NOT_VERIFIED",
+            message: "Please verify your email address before signing in."
+        });
+    }
+
     const token = jwt.sign(
         {
             id: user.id,
@@ -584,7 +588,7 @@ const verifyTwoFactor = async (req, res) => {
             [emailValue]
         );
 
-        if (rows.length === 0 || !rows[0].is_active) {
+        if (rows.length === 0 || !canIssueSession(rows[0])) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid email or verification code"
@@ -727,18 +731,28 @@ const resendOtp = async (req, res) => {
 // VERIFY EMAIL ADDRESS  (public)
 // POST /api/auth/verify-email  { email, pin }
 const verifyEmail = async (req, res) => {
-    try {
-        const { email, pin } = req.body;
+    let connection = null;
+    let email = null;
 
-        const [rows] = await db.query(
+    try {
+        const { pin } = req.body;
+        email = req.body.email;
+
+        connection = await db.getConnection();
+        await connection.beginTransaction();
+
+        const [rows] = await connection.query(
             `SELECT email, first_name, last_name, phone, password_hash, role,
-                    otp_hash, otp_expires, otp_attempts
+                    otp_hash, otp_expires, otp_attempts, status
              FROM registration_verifications
-             WHERE email = ?`,
+             WHERE email = ?
+             FOR UPDATE`,
             [email]
         );
 
         if (rows.length === 0) {
+            await connection.rollback();
+
             return res.status(404).json({
                 success: false,
                 code: "REGISTRATION_NOT_FOUND",
@@ -748,101 +762,139 @@ const verifyEmail = async (req, res) => {
         }
 
         const pending = rows[0];
+        const decision = registrationDecision(pending, hashOtp(pin));
 
-        if (new Date(pending.otp_expires).getTime() < Date.now()) {
-            await db.query(
+        if (decision.code === "EXPIRED" || decision.code === "LOCKED") {
+            await connection.query(
                 "DELETE FROM registration_verifications WHERE email = ?",
                 [email]
             );
+            await connection.commit();
 
-            return res.status(410).json({
+            return res.status(decision.code === "EXPIRED" ? 410 : 429).json({
                 success: false,
-                code: "REGISTRATION_EXPIRED",
-                message:
-                    "That verification code expired. Please register again to receive a new one."
+                code: decision.code === "EXPIRED"
+                    ? "REGISTRATION_EXPIRED"
+                    : "REGISTRATION_ATTEMPTS_EXCEEDED",
+                message: decision.code === "EXPIRED"
+                    ? "That verification code expired. No account was created. Please register again."
+                    : "Too many incorrect codes. No account was created. Please register again."
             });
         }
 
-        if (!safeEqual(pending.otp_hash, hashOtp(pin))) {
-            await db.query(
+        if (decision.code === "NOT_PENDING") {
+            await connection.query(
                 "DELETE FROM registration_verifications WHERE email = ?",
                 [email]
+            );
+            await connection.commit();
+
+            return res.status(404).json({
+                success: false,
+                code: "REGISTRATION_NOT_FOUND",
+                message:
+                    "No pending registration was found for that email. Please start again."
+            });
+        }
+
+        if (decision.code === "REJECTED") {
+            await connection.query(
+                "UPDATE registration_verifications SET otp_attempts = ? WHERE email = ?",
+                [decision.attempts, email]
+            );
+            await connection.commit();
+
+            const remaining = Math.max(
+                0,
+                MAX_REGISTRATION_ATTEMPTS - decision.attempts
             );
 
             return res.status(400).json({
                 success: false,
                 code: "REGISTRATION_REJECTED",
                 message:
-                    "Incorrect verification code. Registration rejected. Please start again."
+                    `Incorrect verification code. No account was created. ${remaining} attempt${remaining === 1 ? "" : "s"} remaining.`,
+                attempts_remaining: remaining
             });
         }
 
-        let userId = null;
-        const connection = await db.getConnection();
-
-        try {
-            await connection.beginTransaction();
-
-            const [result] = await connection.query(
-                `INSERT INTO users
-                (first_name, last_name, email, phone, password, role,
-                 email_verified, two_factor_enabled)
-                VALUES (?, ?, ?, ?, ?, ?, TRUE, FALSE)`,
-                [
-                    pending.first_name,
-                    pending.last_name,
-                    pending.email,
-                    pending.phone,
-                    pending.password_hash,
-                    pending.role
-                ]
-            );
-
-            userId = result.insertId;
-
-            if (pending.role === "CUSTOMER") {
-                await connection.query(
-                    "INSERT INTO customer_profiles (user_id) VALUES (?)",
-                    [userId]
-                );
-            }
-
-            if (pending.role === "PROVIDER") {
-                await connection.query(
-                    "INSERT INTO provider_profiles (user_id) VALUES (?)",
-                    [userId]
-                );
-            }
-
-            if (pending.role === "BUSINESS_OWNER") {
-                await connection.query(
-                    "INSERT INTO businesses (owner_id, name) VALUES (?, ?)",
-                    [userId, `${pending.first_name}'s Business`]
-                );
-            }
-
-            await connection.query(
-                "DELETE FROM registration_verifications WHERE email = ?",
-                [email]
-            );
-
-            await connection.commit();
-        } catch (error) {
+        if (decision.code !== "CONFIRM") {
             await connection.rollback();
 
-            if (isDuplicateEmailError(error)) {
-                await db.query(
-                    "DELETE FROM registration_verifications WHERE email = ?",
-                    [email]
-                );
-
-                return registrationConflict(res);
-            }
-
-            throw error;
-        } finally {
-            connection.release();
+            return res.status(400).json({
+                success: false,
+                code: "REGISTRATION_REJECTED",
+                message: "That code could not be confirmed. No account was created."
+            });
         }
+
+        const [claimed] = await connection.query(
+            `UPDATE registration_verifications
+             SET status = ?, otp_hash = NULL, otp_attempts = ?
+             WHERE email = ? AND status = ?`,
+            [
+                REGISTRATION_STATUS.CONFIRMED,
+                decision.attempts,
+                email,
+                REGISTRATION_STATUS.PENDING
+            ]
+        );
+
+        if (claimed.affectedRows !== 1) {
+            await connection.rollback();
+
+            return res.status(409).json({
+                success: false,
+                code: "REGISTRATION_ALREADY_CONFIRMED",
+                message:
+                    "This registration has already been confirmed. Sign in, or start again with a different email."
+            });
+        }
+
+        const [result] = await connection.query(
+            `INSERT INTO users
+            (first_name, last_name, email, phone, password, role,
+             email_verified, two_factor_enabled)
+            VALUES (?, ?, ?, ?, ?, ?, TRUE, FALSE)`,
+            [
+                pending.first_name,
+                pending.last_name,
+                pending.email,
+                pending.phone,
+                pending.password_hash,
+                pending.role
+            ]
+        );
+
+        const userId = result.insertId;
+
+        if (pending.role === "CUSTOMER") {
+            await connection.query(
+                "INSERT INTO customer_profiles (user_id) VALUES (?)",
+                [userId]
+            );
+        }
+
+        if (pending.role === "PROVIDER") {
+            await connection.query(
+                "INSERT INTO provider_profiles (user_id) VALUES (?)",
+                [userId]
+            );
+        }
+
+        if (pending.role === "BUSINESS_OWNER") {
+            await connection.query(
+                "INSERT INTO businesses (owner_id, name) VALUES (?, ?)",
+                [userId, `${pending.first_name}'s Business`]
+            );
+        }
+
+        await connection.query(
+            "DELETE FROM registration_verifications WHERE email = ?",
+            [email]
+        );
+
+        await connection.commit();
 
         return issueSession(
             {
@@ -860,12 +912,31 @@ const verifyEmail = async (req, res) => {
             "Email verified. Your account is ready."
         );
     } catch (error) {
+        if (connection) {
+            await connection.rollback().catch(() => {});
+        }
+
+        if (isDuplicateEmailError(error)) {
+            if (email) {
+                await db.query(
+                    "DELETE FROM registration_verifications WHERE email = ?",
+                    [email]
+                ).catch(() => {});
+            }
+
+            return registrationConflict(res);
+        }
+
         console.error("Email verification error:", error);
 
         return res.status(500).json({
             success: false,
             message: "Server error while verifying email"
         });
+    } finally {
+        if (connection) {
+            connection.release();
+        }
     }
 };
 
@@ -890,11 +961,17 @@ const resendVerification = async (req, res) => {
             });
         }
 
+        await db.query(
+            `DELETE FROM registration_verifications
+             WHERE email = ? AND status = ? AND otp_expires <= NOW()`,
+            [emailValue, REGISTRATION_STATUS.PENDING]
+        );
+
         const [rows] = await db.query(
             `SELECT email, first_name, otp_hash, otp_expires, otp_attempts
              FROM registration_verifications
-             WHERE email = ?`,
-            [emailValue]
+             WHERE email = ? AND status = ?`,
+            [emailValue, REGISTRATION_STATUS.PENDING]
         );
 
         if (rows.length === 0) {
@@ -913,8 +990,13 @@ const resendVerification = async (req, res) => {
              SET otp_hash = ?,
                  otp_expires = ?,
                  otp_attempts = 0
-             WHERE email = ?`,
-            [hashOtp(verificationCode), otpExpiry(), emailValue]
+             WHERE email = ? AND status = ?`,
+            [
+                hashOtp(verificationCode),
+                otpExpiry(),
+                emailValue,
+                REGISTRATION_STATUS.PENDING
+            ]
         );
 
         try {
@@ -931,12 +1013,13 @@ const resendVerification = async (req, res) => {
                  SET otp_hash = ?,
                      otp_expires = ?,
                      otp_attempts = ?
-                 WHERE email = ?`,
+                 WHERE email = ? AND status = ?`,
                 [
                     pending.otp_hash,
                     pending.otp_expires,
                     pending.otp_attempts,
-                    emailValue
+                    emailValue,
+                    REGISTRATION_STATUS.PENDING
                 ]
             );
 
@@ -1004,36 +1087,28 @@ const session = async (req, res) => {
         }
 
         const [users] = await db.query(
-            `SELECT id, first_name, last_name, email, phone,
-                    role, email_verified, is_active,
-                    two_factor_enabled, pending_email
-             FROM users
-             WHERE id = ?`,
+            `SELECT u.id, u.first_name, u.last_name, u.email, u.phone,
+                    u.role, u.email_verified, u.is_active,
+                    u.two_factor_enabled, u.pending_email,
+                    cp.profile_image, cp.location
+             FROM users u
+             LEFT JOIN customer_profiles cp ON cp.user_id = u.id
+             WHERE u.id = ?`,
             [decoded.id]
         );
 
-        if (users.length === 0 || !users[0].is_active) {
+        if (users.length === 0 || !canIssueSession(users[0])) {
             res.clearCookie("token", COOKIE_OPTIONS);
 
             return res.json({ success: false, user: null });
         }
 
-        // Customer profile columns are not part of the `users` row, so the
-        // session has to read them separately. Without this the client had no
-        // way to show a customer's existing photo or location.
-        const [profiles] = await db.query(
-            `SELECT profile_image, location
-             FROM customer_profiles
-             WHERE user_id = ?`,
-            [decoded.id]
-        );
-
         res.json({
             success: true,
             user: {
                 ...users[0],
-                profile_image: profiles[0]?.profile_image || null,
-                location: profiles[0]?.location || null
+                profile_image: users[0].profile_image || null,
+                location: users[0].location || null
             }
         });
     } catch (error) {
@@ -1077,6 +1152,15 @@ const me = async (req, res) => {
             return res.status(403).json({
                 success: false,
                 message: "Your account has been deactivated"
+            });
+        }
+
+        if (!canIssueSession(user)) {
+            res.clearCookie("token", COOKIE_OPTIONS);
+
+            return res.status(403).json({
+                success: false,
+                message: "Please verify your email address before signing in."
             });
         }
 

@@ -6,6 +6,7 @@ import Badge from "../../components/ui/Badge";
 import Button from "../../components/ui/Button";
 import Spinner from "../../components/ui/Spinner";
 import EmptyState from "../../components/ui/EmptyState";
+import Icon from "../../components/ui/Icon";
 import { formatDate } from "../../lib/format";
 import { useToast } from "../../components/ui/ToastProvider";
 
@@ -112,7 +113,10 @@ function AdminProviders() {
 
                             <div className="mt-3 flex items-center justify-between">
                                 <div className="text-sm">
-                                    <span className="text-amber-500">★</span>{" "}
+                                    <Icon
+                                        name="star"
+                                        className="mr-1 inline h-4 w-4 text-amber-500"
+                                    />
                                     <span className="font-semibold text-slate-900">
                                         {provider.rating ? Number(provider.rating).toFixed(1) : "—"}
                                     </span>

@@ -264,7 +264,7 @@ function Verification() {
                                     id="identity_information"
                                     name="identity_information"
                                     rows="2"
-                                    placeholder="e.g. National ID / passport number and name used on it"
+                                    placeholder="Enter the identification details used for verification"
                                     value={form.identity_information}
                                     onChange={handleChange}
                                     onBlur={handleBlur}
@@ -278,7 +278,7 @@ function Verification() {
                                     id="professional_information"
                                     name="professional_information"
                                     rows="2"
-                                    placeholder="e.g. Years of experience, licences held, insurance"
+                                    placeholder="Describe your experience, licences and insurance"
                                     value={form.professional_information}
                                     onChange={handleChange}
                                     onBlur={handleBlur}
@@ -292,7 +292,7 @@ function Verification() {
                                     id="qualification_information"
                                     name="qualification_information"
                                     rows="2"
-                                    placeholder="e.g. Certificates, diplomas or apprenticeship records"
+                                    placeholder="List the qualifications you hold"
                                     value={form.qualification_information}
                                     onChange={handleChange}
                                     onBlur={handleBlur}

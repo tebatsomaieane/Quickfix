@@ -238,7 +238,7 @@ function Promotions() {
                             onChange={handleChange}
                             onBlur={handleBlur}
                             error={fieldErrors.discount}
-                            hint="The percentage off, e.g. 15 for 15% off."
+                            hint="The percentage discount applied to the promotion."
                             required
                         />
 

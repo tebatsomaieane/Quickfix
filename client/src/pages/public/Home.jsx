@@ -1,27 +1,14 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import Icon from "../../components/ui/Icon";
 import Spinner from "../../components/ui/Spinner";
-import SmartImage from "../../components/ui/SmartImage";
 import MediaRail from "../../components/ui/MediaRail";
 import Reveal from "../../components/motion/Reveal";
 import AnimatedValue from "../../components/motion/AnimatedValue";
 import ServiceTicker from "../../components/motion/ServiceTicker";
 import { fetchCategories, fetchMarketOverview } from "../../services/catalogueService";
-import { getCategoryImage } from "../../lib/visuals";
-
-// Real Lesotho imagery. Local files are first-party photos from the app;
-// the hero uses a public-domain shot of Maletsunyane Falls near Semonkong.
-import heroEngineerImage from "../../assets/electrician.jpg";
-import offerServiceImage from "../../assets/servicerequestperson.jpg";
-import offerProviderImage from "../../assets/cleaner.jpg";
-import offerStoreImage from "../../assets/restaurant.jpg";
-import categoryHomeImage from "../../assets/cleaner2.jpg";
-import categoryAutomotiveImage from "../../assets/Automotive.jfif";
-import categoryTechnologyImage from "../../assets/technology.jfif";
-import categoryBeautyImage from "../../assets/salon.jpg";
-import businessImage from "../../assets/business.jpg";
+import { getCategoryIcon } from "../../lib/visuals";
 
 const HERO_IMAGE_URL =
     "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Maletsunyanefalls.JPG/1920px-Maletsunyanefalls.JPG";
@@ -42,156 +29,137 @@ const DISTRICTS = [
     "Mokhotlong"
 ];
 
-// A category without a real photo renders branded gradient + icon.
-const CATEGORY_VISUAL = {
-    "Home Services": { src: categoryHomeImage, icon: "broom", obj: "object-[center_35%]" },
-    "Automotive": { src: categoryAutomotiveImage, icon: "car", obj: "object-[center_35%]" },
-    "Technology": { src: categoryTechnologyImage, icon: "monitor", obj: "object-center" },
-    "Beauty & Personal Care": { src: categoryBeautyImage, icon: "scissors", obj: "object-[center_35%]" }
-};
-
 const OFFERINGS = [
     {
-        icon: "wrench",
-        image: offerServiceImage,
-        seed: "Request a service",
-        obj: "object-[center_30%]",
+        icon: "file",
+        to: "/customer/requests/new",
         title: "Request a service",
         description:
-            "Post what you need done — plumbing, electrical, cleaning or tech — and verified providers send you offers within hours."
+            "Describe the work, set a budget and receive offers from providers who can do it."
     },
     {
         icon: "users",
-        image: offerProviderImage,
-        seed: "Hire a provider",
-        obj: "object-[center_30%]",
-        title: "Hire a provider",
+        to: "/customer/providers",
+        title: "Find a provider",
         description:
-            "Browse vetted professionals, compare reviews and prices, and hire the right person for the job."
+            "Compare verified professionals by trade, location, history and customer reviews."
     },
     {
         icon: "inbox",
-        image: offerStoreImage,
-        seed: "Products from stores & cafés",
-        obj: "object-center",
-        title: "Products from stores & cafés",
+        to: "/customer/products",
+        title: "Browse local stores",
         description:
-            "Stores and cafés advertise what they sell. Browse the adverts, then contact the shop directly to buy."
+            "See what shops and cafés advertise, then contact them directly about a product."
     }
 ];
 
 const CUSTOMER_STEPS = [
     {
         icon: "user",
-        title: "Create an account",
+        title: "Create your account",
         description:
-            "Sign up in under a minute, tell us where you are, and open your personal dashboard."
+            "Register as a customer, tell us where you are and open your dashboard."
     },
     {
-        icon: "sparkles",
+        icon: "file",
         title: "Post a request",
         description:
-            "Describe the job, set your budget and timeline — the right providers come to you."
+            "Give providers the details they need to send an accurate offer."
     },
     {
-        icon: "star",
-        title: "Compare, hire, review",
+        icon: "checkBadge",
+        title: "Hire and review",
         description:
-            "Pick the best offer, get the job done, then leave an honest review that helps everyone."
+            "Choose an offer, track the job and leave a review once the work is done."
     }
 ];
 
 const STORE_FEATURES = [
     {
         icon: "inbox",
-        title: "List your products",
+        title: "List products",
         description:
-            "Stores and cafés (and growing businesses like them) advertise the products they sell."
+            "Publish what your store or café sells and keep the catalogue current."
     },
     {
         icon: "location",
-        title: "Get discovered",
+        title: "Be found locally",
         description:
-            "Your listings appear under the right categories for customers in your area."
+            "Customers browse listings by category and district, then contact you directly."
     },
     {
-        icon: "chat",
-        title: "Customers contact you",
+        icon: "chart",
+        title: "Manage offers",
         description:
-            "Interested customers reach out to your store directly to enquire and buy."
+            "Keep adverts, promotions and product details in one business workspace."
     }
 ];
 
-/**
- * Shared between the phone rail and the desktop grid so both read as the same
- * card. `wide` is set only inside the rail, where items are a fixed-ish width
- * instead of stretching to fill a grid cell.
- */
-function CategoryCard({ category, image, icon, obj, wide = false }) {
+function CategoryCard({ category, wide = false }) {
     return (
-        <article
+        <Link
+            to={`/customer/services/${category.id}`}
             className={[
-                "qf-shine group relative overflow-hidden rounded-2xl shadow-sm ring-1 ring-slate-900/5",
-                "transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/20 hover:ring-indigo-200",
-                wide ? "h-44 w-[15rem] shrink-0" : "h-44"
+                "qf-lift group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:border-indigo-200 hover:shadow-md",
+                wide ? "w-[16rem] shrink-0" : "h-full"
             ].join(" ")}
         >
-            <SmartImage
-                src={image}
-                alt={category.name}
-                seed={category.name}
-                icon={icon}
-                className={`qf-img-zoom h-full w-full object-cover ${obj ?? "object-center"}`}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/25 to-transparent transition group-hover:from-indigo-950/90" />
-            <div className="absolute inset-x-0 bottom-0 p-4">
-                <h3 className="bg-gradient-to-b from-white to-indigo-100 bg-clip-text text-lg font-bold text-transparent">
-                    {category.name}
-                </h3>
-                <p className="mt-0.5 text-xs text-slate-200 line-clamp-1">
-                    {category.description}
-                </p>
-            </div>
-            {category.services?.length > 0 && (
-                <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-indigo-700 shadow">
-                    {category.services.length} services
+            <div className="flex items-start justify-between gap-3">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-indigo-600">
+                    <Icon
+                        name={getCategoryIcon(category)}
+                        className="h-5 w-5"
+                    />
                 </span>
-            )}
-        </article>
+                {category.services?.length > 0 && (
+                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                        {category.services.length} services
+                    </span>
+                )}
+            </div>
+            <h3 className="mt-7 text-base font-semibold text-slate-900">
+                {category.name}
+            </h3>
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-500 line-clamp-2">
+                {category.description}
+            </p>
+            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600">
+                View services
+                <Icon
+                    name="arrowRight"
+                    className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                />
+            </span>
+        </Link>
     );
 }
 
 function OfferingCard({ offering, wide = false }) {
     return (
-        <article
+        <Link
+            to={offering.to}
             className={[
-                "group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/5 ring-1 ring-slate-900/5",
-                "transition hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/10",
-                wide ? "w-[17rem] shrink-0" : "h-full"
+                "qf-lift group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-7 shadow-sm hover:border-indigo-200 hover:shadow-md",
+                wide ? "w-[18rem] shrink-0" : "h-full"
             ].join(" ")}
         >
-            <div className="qf-shine relative h-52 overflow-hidden">
-                <SmartImage
-                    src={offering.image}
-                    alt={offering.title}
-                    seed={offering.seed}
-                    icon={offering.icon}
-                    className={`qf-img-zoom h-full w-full object-cover ${offering.obj ?? "object-center"}`}
+            <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-indigo-600">
+                <Icon name={offering.icon} className="h-6 w-6" />
+            </span>
+            <h2 className="mt-8 text-lg font-semibold text-slate-900">
+                {offering.title}
+            </h2>
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+                {offering.description}
+            </p>
+            <span className="mt-7 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600">
+                Continue
+                <Icon
+                    name="arrowRight"
+                    className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
-                <span className="absolute left-4 top-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/30 ring-1 ring-white/20">
-                    <Icon name={offering.icon} className="h-6 w-6" />
-                </span>
-            </div>
-            <div className="p-6">
-                <h2 className="text-lg font-bold text-slate-900">
-                    {offering.title}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                    {offering.description}
-                </p>
-            </div>
-        </article>
+            </span>
+        </Link>
     );
 }
 
@@ -199,18 +167,19 @@ function StepCard({ step, index, wide = false }) {
     return (
         <article
             className={[
-                "group relative rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm",
-                "transition duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-xl hover:shadow-indigo-500/10",
-                wide ? "w-[16rem] shrink-0" : "h-full"
+                "rounded-2xl border border-slate-200 bg-white p-7 shadow-sm",
+                wide ? "w-[18rem] shrink-0" : "h-full"
             ].join(" ")}
         >
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-200 transition group-hover:scale-105 group-hover:shadow-indigo-300">
-                <Icon name={step.icon} className="h-6 w-6" />
+            <div className="flex items-center justify-between">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-indigo-600">
+                    <Icon name={step.icon} className="h-5 w-5" />
+                </span>
+                <span className="text-xs font-semibold tabular-nums text-slate-400">
+                    {String(index + 1).padStart(2, "0")}
+                </span>
             </div>
-            <span className="absolute -top-3 right-6 flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-slate-800 to-slate-950 text-sm font-bold text-white shadow ring-1 ring-white/20">
-                {index + 1}
-            </span>
-            <h3 className="mt-4 text-lg font-bold text-slate-900">
+            <h3 className="mt-8 text-base font-semibold text-slate-900">
                 {step.title}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -221,7 +190,6 @@ function StepCard({ step, index, wide = false }) {
 }
 
 function Home() {
-    const navigate = useNavigate();
     const [categories, setCategories] = useState([]);
     const [overview, setOverview] = useState(null);
 
@@ -261,17 +229,32 @@ function Home() {
         };
     }, []);
 
+    const serviceNames = useMemo(() => {
+        const names = new Set();
+
+        categories.forEach((category) => {
+            (category.services || []).forEach((service) => {
+                if (service?.name) {
+                    names.add(service.name);
+                }
+            });
+        });
+
+        return Array.from(names).slice(0, 14);
+    }, [categories]);
+
     const stats = overview
         ? [
               {
-                  value: String(overview.verifiedProviders),
+                  value: String(Number(overview.verifiedProviders) || 0),
                   label: "Verified providers"
               },
               {
-                  value: String(overview.completedJobs),
+                  value: String(Number(overview.completedJobs) || 0),
                   label: "Jobs completed"
               },
-              ...(overview.avgRating !== null && overview.avgRating !== undefined
+              ...(overview.avgRating !== null &&
+              overview.avgRating !== undefined
                   ? [
                         {
                             value: Number(overview.avgRating).toFixed(1),
@@ -280,22 +263,15 @@ function Home() {
                     ]
                   : []),
               {
-                  value: String(overview.categories),
-                  label: "Service categories"
+                  value: String(Number(overview.categories) || 0),
+                  label: "Categories"
               }
           ]
         : [];
 
-    const rating =
-        overview?.avgRating !== null && overview?.avgRating !== undefined
-            ? Number(overview.avgRating)
-            : null;
-
     return (
-        <div className="overflow-hidden">
-            {/* ============================== HERO ============================== */}
+        <div className="overflow-hidden bg-white">
             <section className="relative isolate overflow-hidden bg-slate-950">
-                {/* Background: Maletsunyane Falls, Semonkong, Lesotho */}
                 <img
                     src={HERO_IMAGE_URL}
                     srcSet={HERO_IMAGE_SRC_SET}
@@ -304,495 +280,300 @@ function Home() {
                     loading="eager"
                     fetchPriority="high"
                     decoding="async"
-                    className="animate-ken-burns absolute inset-0 h-full w-full object-cover"
+                    className="absolute inset-0 h-full w-full object-cover object-center opacity-60"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/80 to-indigo-950/40" />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-slate-950/40" />
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(2,6,23,0.35)_100%)]" />
-                <div
-                    className="qf-dots absolute inset-0 opacity-30"
-                    aria-hidden="true"
-                />
-                <div
-                    className="animate-glow-pulse absolute -left-24 top-1/4 h-72 w-72 rounded-full bg-indigo-500/30 blur-3xl"
-                    aria-hidden="true"
-                />
-                <div
-                    className="animate-glow-pulse absolute -right-20 top-16 h-64 w-64 rounded-full bg-violet-600/25 blur-3xl"
-                    style={{ animationDelay: "1.6s" }}
-                    aria-hidden="true"
-                />
-                <div
-                    className="animate-glow-pulse absolute bottom-0 left-1/3 h-56 w-56 rounded-full bg-fuchsia-500/20 blur-3xl"
-                    style={{ animationDelay: "3s" }}
-                    aria-hidden="true"
-                />
+                <div className="absolute inset-0 bg-slate-950/70" />
+                <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(2,6,23,0.96)_0%,rgba(2,6,23,0.84)_52%,rgba(2,6,23,0.55)_100%)]" />
 
-                <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-12 sm:px-6 sm:py-14 lg:grid-cols-2 lg:items-center lg:gap-10 lg:px-8 lg:py-24">
-                    {/* Copy */}
-                    <div>
-                        <span className="qf-rise inline-flex items-center gap-2 rounded-full border border-white/20 bg-gradient-to-r from-indigo-500/20 to-violet-500/20 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-indigo-100 shadow-sm backdrop-blur">
-                            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-indigo-400/30">
-                                <Icon name="sparkles" className="h-3 w-3 text-indigo-100" />
-                            </span>
-                            Lesotho's local service marketplace
+                <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
+                    <div className="max-w-3xl">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-100">
+                            <Icon
+                                name="location"
+                                className="h-3.5 w-3.5"
+                            />
+                            Lesotho service marketplace
                         </span>
 
-                        <h1 className="qf-rise mt-6 text-[2rem] font-extrabold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]" style={{ animationDelay: "0.06s" }}>
-                            Find a trusted provider for any job,{" "}
-                            <span className="qf-text-shimmer bg-gradient-to-r from-indigo-300 via-violet-300 to-fuchsia-300 bg-clip-text text-transparent">
-                                close to home.
-                            </span>
+                        <h1 className="mt-7 text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl">
+                            Local providers for work that matters.
                         </h1>
-
-                        <p className="qf-rise mt-5 max-w-xl text-base leading-relaxed text-slate-200 sm:mt-6 sm:text-lg" style={{ animationDelay: "0.12s" }}>
-                            QuickFix connects you with verified Basotho service
-                            providers for home repairs, electrical work,
-                            plumbing, auto care, technology and beauty. Request a
-                            service, compare offers and hire with confidence —
-                            all across Maseru, Berea, Leribe and beyond.
+                        <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
+                            QuickFix connects households and businesses with
+                            verified providers across Lesotho. Request a service,
+                            compare offers and keep every job in one place.
                         </p>
 
-                        <div className="qf-rise mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row" style={{ animationDelay: "0.18s" }}>
+                        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                             <Button
                                 size="lg"
-                                onClick={() => navigate("/register")}
-                                className="w-full shadow-lg shadow-indigo-500/30 sm:w-auto"
+                                as={Link}
+                                to="/register"
+                                className="w-full sm:w-auto"
                             >
-                                Get started — it's free
-                                <Icon name="arrowRight" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                                Create an account
+                                <Icon name="arrowRight" className="h-4 w-4" />
                             </Button>
                             <Button
                                 size="lg"
+                                as={Link}
+                                to="/login"
                                 variant="outline"
-                                className="w-full border-white/30 bg-white/10 text-white hover:border-white/50 hover:bg-white/15 sm:w-auto"
-                                onClick={() => navigate("/login")}
+                                className="w-full border-white/25 bg-white/5 text-white hover:border-white/40 hover:bg-white/10 sm:w-auto"
                             >
-                                Log in to the marketplace
+                                Sign in
                             </Button>
                         </div>
-
-                        {/* Districts */}
-                        <div className="qf-rise mt-7 flex flex-wrap items-center gap-2 border-t border-white/10 pt-5 sm:mt-8" style={{ animationDelay: "0.24s" }}>
-                            <span className="text-xs font-semibold uppercase tracking-widest text-indigo-300">
-                                Serving
-                            </span>
-                            {DISTRICTS.map((district) => (
-                                <span
-                                    key={district}
-                                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-indigo-100 backdrop-blur transition hover:border-indigo-300/40 hover:bg-indigo-400/15 hover:text-white"
-                                >
-                                    <Icon
-                                        name="location"
-                                        className="h-3 w-3 text-indigo-300"
-                                    />
-                                    {district}
-                                </span>
-                            ))}
-                        </div>
-
-                        {/* Stats */}
-                        {stats.length > 0 && (
-                            <dl className="qf-rise mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4" style={{ animationDelay: "0.3s" }}>
-                                {stats.map((stat) => (
-                                    <div
-                                        key={stat.label}
-                                        className="rounded-2xl border border-white/10 bg-white/10 px-4 py-3 shadow-lg shadow-black/10 backdrop-blur transition hover:border-white/25 hover:bg-white/15"
-                                    >
-                                        <dt className="bg-gradient-to-b from-white to-indigo-100 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent sm:text-3xl">
-                                            <AnimatedValue
-                                                value={stat.value}
-                                                duration={1500}
-                                            />
-                                        </dt>
-                                        <dd className="mt-0.5 text-xs font-medium uppercase tracking-wide text-indigo-100/80">
-                                            {stat.label}
-                                        </dd>
-                                    </div>
-                                ))}
-                            </dl>
-                        )}
                     </div>
 
-                    {/* Visual */}
-                    <div className="relative">
-                        <div className="qf-rise relative mx-auto max-w-md lg:max-w-none" style={{ animationDelay: "0.2s" }}>
-                            <div className="overflow-hidden rounded-3xl shadow-2xl shadow-black/40 ring-1 ring-white/20">
-                                <SmartImage
-                                    src={heroEngineerImage}
-                                    alt="Verified electrician working on a job in Lesotho"
-                                    seed="engineer at work"
-                                    icon="bolt"
-                                    eager
-                                    fetchPriority="high"
-                                    className="h-80 w-full object-cover object-[center_25%] sm:h-[26rem] lg:h-[30rem]"
-                                />
-                            </div>
-
-                            {/* Floating card: verified */}
-                            <div className="animate-float-slow absolute -left-4 top-10 hidden gap-3 rounded-2xl border border-white/15 bg-slate-900/85 p-4 shadow-xl shadow-black/30 backdrop-blur sm:flex">
-                                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/20">
-                                    <Icon
-                                        name="checkBadge"
-                                        className="h-6 w-6"
-                                    />
-                                </span>
-                                <div>
-                                    <p className="text-sm font-bold text-white">
-                                        Fully verified
-                                    </p>
-                                    <p className="text-xs text-slate-300">
-                                        Background & trade checked
-                                    </p>
+                    {stats.length > 0 && (
+                        <dl className="mt-14 grid max-w-3xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-4">
+                            {stats.map((stat) => (
+                                <div
+                                    key={stat.label}
+                                    className="bg-slate-950/50 px-5 py-5"
+                                >
+                                    <dt className="text-2xl font-semibold tracking-tight text-white">
+                                        <AnimatedValue
+                                            value={stat.value}
+                                            duration={1200}
+                                        />
+                                    </dt>
+                                    <dd className="mt-1 text-xs uppercase tracking-wide text-slate-400">
+                                        {stat.label}
+                                    </dd>
                                 </div>
-                            </div>
+                            ))}
+                        </dl>
+                    )}
 
-                            {/* Floating card: rating */}
-                            {rating !== null && (
-                                <div className="animate-float-slow absolute -bottom-6 right-5 flex items-center gap-3 rounded-2xl border border-white/15 bg-slate-900/85 p-4 shadow-xl shadow-black/30 backdrop-blur" style={{ animationDelay: "1.2s" }}>
-                                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/20">
-                                        <Icon name="star" className="h-6 w-6" />
-                                    </span>
-                                    <div>
-                                        <p className="text-sm font-bold text-white">
-                                            {rating.toFixed(1)} / 5
-                                        </p>
-                                        <p className="text-xs text-slate-300">
-                                            From {overview.completedJobs} completed
-                                            jobs
-                                        </p>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
+                    <div className="mt-10 flex max-w-4xl flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-6">
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                            Serving
+                        </span>
+                        {DISTRICTS.map((district) => (
+                            <span
+                                key={district}
+                                className="text-sm font-medium text-slate-300"
+                            >
+                                {district}
+                            </span>
+                        ))}
                     </div>
                 </div>
             </section>
 
-            {/* ============================== OFFERINGS ============================== */}
-            <section className="mx-auto max-w-7xl px-4 pb-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-10 md:-mt-14 relative z-10">
-                <div className="lg:hidden">
+            <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+                <div className="max-w-2xl">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-600">
+                        How QuickFix works
+                    </p>
+                    <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">
+                        One clear path from request to completion.
+                    </h2>
+                </div>
+
+                <div className="mt-10">
                     <MediaRail
-                        label="Who QuickFix is for"
-                        speed={30}
-                        railClassName="qf-rail-fade"
+                        label="What you can do on QuickFix"
+                        auto={false}
+                        showProgress={false}
                     >
                         {OFFERINGS.map((offering) => (
-                            <OfferingCard key={offering.title} offering={offering} wide />
+                            <OfferingCard
+                                key={offering.title}
+                                offering={offering}
+                                wide
+                            />
                         ))}
                     </MediaRail>
                 </div>
 
-                <div className="hidden gap-6 lg:grid lg:grid-cols-3">
+                <div className="mt-6 hidden gap-5 lg:grid lg:grid-cols-3">
                     {OFFERINGS.map((offering, index) => (
-                        <Reveal
-                            key={offering.title}
-                            delay={index * 110}
-                            y={30}
-                        >
+                        <Reveal key={offering.title} delay={index * 90} y={20}>
                             <OfferingCard offering={offering} />
                         </Reveal>
                     ))}
                 </div>
             </section>
 
-            {/* ============================== SERVICE TICKER ============================== */}
-            <ServiceTicker />
+            <ServiceTicker services={serviceNames} />
 
-            {/* ============================== CATEGORIES ============================== */}
-            <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-                <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
-                    <Reveal y={18}>
-                        <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">
+            <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+                <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+                    <div className="max-w-xl">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-600">
                             Marketplace
                         </p>
-                        <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                            Services you can request
+                        <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">
+                            Service categories
                         </h2>
-                        <p className="mt-2 max-w-xl text-sm text-slate-500">
-                            Providers advertise under the categories below. The
-                            full catalogue is available after you log in.
+                        <p className="mt-3 text-sm leading-7 text-slate-600">
+                            Browse the trades and professions available on
+                            QuickFix. The full catalogue opens in your account.
                         </p>
-                    </Reveal>
-                    <Reveal y={18} delay={120}>
-                        <Button
-                            variant="outline"
-                            onClick={() => navigate("/login")}
-                        >
-                            Browse the marketplace
-                            <Icon
-                                name="arrowRight"
-                                className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
-                            />
-                        </Button>
-                    </Reveal>
+                    </div>
+                    <Button as={Link} to="/login" variant="outline">
+                        Browse the marketplace
+                        <Icon name="arrowRight" className="h-4 w-4" />
+                    </Button>
                 </div>
 
                 {categories.length === 0 ? (
-                    <div className="mt-10 flex justify-center">
+                    <div className="mt-12 flex justify-center">
                         <Spinner />
                     </div>
                 ) : (
                     <>
-                        {/* Phones get a rail that drifts sideways past the
-                            fold; the grid only takes over from `lg` up. */}
-                        <div className="mt-8 lg:hidden">
-                            <MediaRail
-                                label="Service categories"
-                                speed={22}
-                                railClassName="qf-rail-fade"
-                            >
-                                {categories.map((category) => {
-                                    const visual =
-                                        CATEGORY_VISUAL[category.name] ||
-                                        {};
-                                    return (
-                                        <CategoryCard
-                                            key={category.id}
-                                            wide
-                                            category={category}
-                                            image={
-                                                visual.src ||
-                                                getCategoryImage(category)
-                                            }
-                                            icon={visual.icon || "grid"}
-                                            obj={visual.obj}
-                                        />
-                                    );
-                                })}
-                            </MediaRail>
-                        </div>
-
-                        <div className="mt-8 hidden grid-cols-1 gap-4 sm:grid-cols-2 lg:grid lg:grid-cols-4">
-                            {categories.map((category, index) => {
-                                const visual =
-                                    CATEGORY_VISUAL[category.name] || {};
-                                return (
-                                    <Reveal
+                        <div className="mt-10 lg:hidden">
+                            <MediaRail label="Service categories" auto={false}>
+                                {categories.map((category) => (
+                                    <CategoryCard
                                         key={category.id}
-                                        delay={(index % 4) * 90}
-                                        y={26}
-                                    >
-                                        <CategoryCard
-                                            category={category}
-                                            image={
-                                                visual.src ||
-                                                getCategoryImage(category)
-                                            }
-                                            icon={visual.icon || "grid"}
-                                            obj={visual.obj}
-                                        />
-                                    </Reveal>
-                                );
-                            })}
-                        </div>
-                    </>
-                )}
-            </section>
-
-            {/* ============================== HOW IT WORKS ============================== */}
-            <section id="how-it-works" className="bg-slate-50 py-16 sm:py-20">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div className="text-center">
-                        <Reveal y={16}>
-                            <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">
-                                For customers
-                            </p>
-                            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                                How it works
-                            </h2>
-                        </Reveal>
-                    </div>
-
-                    <div className="relative mt-10">
-                        <div
-                            className="absolute left-0 right-0 top-1/2 hidden h-0.2 -translate-y-1/2 bg-gradient-to-r from-transparent via-indigo-200 to-transparent lg:block"
-                            aria-hidden="true"
-                        />
-
-                        {/* Phones side-scroll the steps; they stay put on
-                            desktop where the connector line can show. */}
-                        <div className="lg:hidden">
-                            <MediaRail
-                                label="How it works"
-                                auto={false}
-                                showProgress={false}
-                                railClassName="qf-rail-fade"
-                            >
-                                {CUSTOMER_STEPS.map((step, index) => (
-                                    <StepCard
-                                        key={step.title}
-                                        step={step}
-                                        index={index}
+                                        category={category}
                                         wide
                                     />
                                 ))}
                             </MediaRail>
                         </div>
 
-                        <div className="hidden gap-6 lg:grid lg:grid-cols-3">
-                            {CUSTOMER_STEPS.map((step, index) => (
+                        <div className="mt-10 hidden grid-cols-1 gap-5 sm:grid-cols-2 lg:grid lg:grid-cols-4">
+                            {categories.map((category, index) => (
                                 <Reveal
-                                    key={step.title}
-                                    delay={index * 120}
-                                    y={30}
+                                    key={category.id}
+                                    delay={(index % 4) * 75}
+                                    y={20}
                                 >
-                                    <StepCard step={step} index={index} />
+                                    <CategoryCard category={category} />
                                 </Reveal>
                             ))}
                         </div>
+                    </>
+                )}
+            </section>
+
+            <section id="how-it-works" className="bg-slate-50 py-16 lg:py-20">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <div className="max-w-xl">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-600">
+                            For customers
+                        </p>
+                        <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">
+                            How it works
+                        </h2>
+                    </div>
+
+                    <div className="mt-10 lg:hidden">
+                        <MediaRail label="How it works" auto={false}>
+                            {CUSTOMER_STEPS.map((step, index) => (
+                                <StepCard
+                                    key={step.title}
+                                    step={step}
+                                    index={index}
+                                    wide
+                                />
+                            ))}
+                        </MediaRail>
+                    </div>
+
+                    <div className="mt-10 hidden gap-5 lg:grid lg:grid-cols-3">
+                        {CUSTOMER_STEPS.map((step, index) => (
+                            <Reveal
+                                key={step.title}
+                                delay={index * 90}
+                                y={20}
+                            >
+                                <StepCard step={step} index={index} />
+                            </Reveal>
+                        ))}
                     </div>
                 </div>
             </section>
 
-            {/* ============================== FOR BUSINESSES ============================== */}
-            <section id="for-businesses" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 sm:py-20">
-                <Reveal y={32} className="overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 lg:grid lg:grid-cols-2">
-                    <div className="relative max-h-96 lg:max-h-none">
-                        <SmartImage
-                            src={businessImage}
-                            alt="A local store advertising the products they sell on QuickFix"
-                            seed="storefront"
-                            icon="building"
-                            className="animate-ken-burns h-56 w-full object-cover object-center lg:h-full"
-                            style={{ animationDuration: "22s" }}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-r from-transparent to-slate-900/40" />
-                    </div>
-                    <div className="p-8 sm:p-12">
-                        <p className="text-xs font-bold uppercase tracking-widest text-indigo-300">
-                            For stores & cafés
-                        </p>
-                        <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                            Are you a store, cafe or growing business?
-                        </h2>
-                        <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                            QuickFix lets businesses advertise the products they
-                            sell. Customers browse your listings and contact
-                            your store directly.
-                        </p>
+            <section
+                id="for-businesses"
+                className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
+            >
+                <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm sm:p-12">
+                    <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+                        <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-600">
+                                For stores and cafés
+                            </p>
+                            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">
+                                Put your catalogue in front of local customers.
+                            </h2>
+                            <p className="mt-4 text-sm leading-7 text-slate-600">
+                                Create a business profile, advertise the
+                                products you sell and manage promotions from the
+                                same place you manage your QuickFix account.
+                            </p>
+                            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                                <Button
+                                    as={Link}
+                                    to="/register"
+                                    className="w-full sm:w-auto"
+                                >
+                                    Register your business
+                                </Button>
+                                <Button
+                                    as={Link}
+                                    to="/login"
+                                    variant="outline"
+                                    className="w-full sm:w-auto"
+                                >
+                                    Sign in as a business
+                                </Button>
+                            </div>
+                        </div>
 
-                        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+                        <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
                             {STORE_FEATURES.map((feature) => (
                                 <div
                                     key={feature.title}
-                                    className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur"
+                                    className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5"
                                 >
-                                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-300">
-                                        <Icon name={feature.icon} className="h-5 w-5" />
+                                    <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-indigo-600">
+                                        <Icon
+                                            name={feature.icon}
+                                            className="h-5 w-5"
+                                        />
                                     </span>
-                                    <h3 className="mt-3 text-sm font-bold text-white">
+                                    <h3 className="mt-4 text-sm font-semibold text-slate-900">
                                         {feature.title}
                                     </h3>
-                                    <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                                    <p className="mt-1.5 text-sm leading-6 text-slate-600">
                                         {feature.description}
                                     </p>
                                 </div>
                             ))}
                         </div>
-
-                        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                            <Button
-                                size="lg"
-                                variant="secondary"
-                                onClick={() => navigate("/register")}
-                            >
-                                Register your business
-                            </Button>
-                            <Button
-                                size="lg"
-                                variant="ghost"
-                                className="text-white hover:bg-white/10"
-                                onClick={() => navigate("/login")}
-                            >
-                                Log in as a business
-                            </Button>
-                        </div>
                     </div>
-                </Reveal>
-            </section>
-
-            {/* ============================== TRUST ============================== */}
-            <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-                <Reveal y={18}>
-                    <h2 className="text-center text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                        Built on trust
-                    </h2>
-                </Reveal>
-                <div className="mx-auto mt-8 grid max-w-3xl gap-4 sm:grid-cols-3">
-                    <Reveal
-                        delay={0}
-                        y={24}
-                        className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-500/10"
-                    >
-                        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/15 to-teal-500/15 text-emerald-600 ring-1 ring-emerald-500/20">
-                            <Icon name="shield" className="h-6 w-6" />
-                        </span>
-                        <h3 className="mt-3 font-bold text-slate-900">
-                            Verified providers
-                        </h3>
-                        <p className="mt-1 text-sm text-slate-500">
-                            Providers are verified before they can offer services.
-                        </p>
-                    </Reveal>
-                    <Reveal
-                        delay={110}
-                        y={24}
-                        className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-amber-500/10"
-                    >
-                        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500/15 to-orange-500/15 text-amber-600 ring-1 ring-amber-500/20">
-                            <Icon name="star" className="h-6 w-6" />
-                        </span>
-                        <h3 className="mt-3 font-bold text-slate-900">
-                            Honest reviews
-                        </h3>
-                        <p className="mt-1 text-sm text-slate-500">
-                            Workmanship is rated after every completed job.
-                        </p>
-                    </Reveal>
-                    <Reveal
-                        delay={220}
-                        y={24}
-                        className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/10"
-                    >
-                        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/15 to-violet-500/15 text-indigo-600 ring-1 ring-indigo-500/20">
-                            <Icon name="file" className="h-6 w-6" />
-                        </span>
-                        <h3 className="mt-3 font-bold text-slate-900">
-                            Transparent offers
-                        </h3>
-                        <p className="mt-1 text-sm text-slate-500">
-                            Compare quotes, timelines and history before you hire.
-                        </p>
-                    </Reveal>
                 </div>
             </section>
 
-            {/* ============================== CTA ============================== */}
             <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
-                <Reveal y={28} className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 px-6 py-14 text-center shadow-2xl shadow-indigo-300/40 sm:px-12">
-                    <div className="qf-dots absolute inset-0 opacity-40" aria-hidden="true" />
-                    <div className="animate-glow-pulse absolute -left-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
-                    <div className="animate-glow-pulse absolute -bottom-20 -right-10 h-64 w-64 rounded-full bg-white/10 blur-2xl" style={{ animationDelay: "2s" }} aria-hidden="true" />
-                    <h2 className="qf-text-shimmer relative bg-gradient-to-r from-white via-indigo-50 to-white bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">
-                        Ready to get your job done?
+                <div className="rounded-3xl border border-slate-200 bg-slate-900 px-6 py-14 text-center sm:px-12">
+                    <h2 className="text-3xl font-semibold tracking-tight text-white">
+                        Ready to get started?
                     </h2>
-                    <p className="relative mx-auto mt-3 max-w-xl text-indigo-100">
-                        Create your free account to request a service, browse
-                        providers and see the full catalogue today.
+                    <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-slate-300">
+                        Create your QuickFix account to request a service,
+                        browse providers and manage every job in one place.
                     </p>
-                    <div className="relative mt-7 flex justify-center">
+                    <div className="mt-8 flex justify-center">
                         <Button
                             size="lg"
-                            variant="secondary"
-                            onClick={() => navigate("/register")}
-                            className="shadow-xl"
+                            as={Link}
+                            to="/register"
+                            className="w-full sm:w-auto"
                         >
-                            Create a free account
-                            <Icon name="arrowRight" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                            Create an account
+                            <Icon name="arrowRight" className="h-4 w-4" />
                         </Button>
                     </div>
-                </Reveal>
+                </div>
             </section>
         </div>
     );

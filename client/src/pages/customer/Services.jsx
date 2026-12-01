@@ -6,8 +6,7 @@ import Input from "../../components/ui/Input";
 import Spinner from "../../components/ui/Spinner";
 import EmptyState from "../../components/ui/EmptyState";
 import Icon from "../../components/ui/Icon";
-import SmartImage from "../../components/ui/SmartImage";
-import { getCategoryImage, getServiceImage } from "../../lib/visuals";
+import { getCategoryIcon, getServiceIcon } from "../../lib/visuals";
 
 function Services() {
     const navigate = useNavigate();
@@ -72,15 +71,17 @@ function Services() {
 
     return (
         <div>
-            {/* Header */}
-            <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="flex flex-wrap items-end justify-between gap-5">
                 <div>
-                    <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-600">
+                        Catalogue
+                    </p>
+                    <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
                         {activeCategory ? activeCategory.name : "Services"}
                     </h1>
-                    <p className="mt-1 text-sm text-slate-500">
-                        Pick a service, then find the provider that fits your
-                        job.
+                    <p className="mt-2 text-sm text-slate-600">
+                        Choose a service to see providers available for the
+                        work.
                     </p>
                 </div>
                 <div className="w-full max-w-xs">
@@ -91,7 +92,7 @@ function Services() {
                         />
                         <Input
                             type="search"
-                            placeholder="Search services..."
+                            placeholder="Search services"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             aria-label="Search services"
@@ -101,21 +102,19 @@ function Services() {
                 </div>
             </div>
 
-            {/* Category image tabs */}
-            <div className="qf-snap-x qf-rail-fade-x mt-6 flex gap-3 overflow-x-auto pb-2">
+            <div className="qf-snap-x qf-rail-fade-x mt-8 flex gap-2.5 overflow-x-auto pb-2">
                 <button
                     type="button"
                     onClick={() => navigate("/customer/services")}
                     className={[
-                        "qf-snap-item qf-tap-sm group shrink-0 overflow-hidden rounded-2xl border-2 transition",
+                        "qf-snap-item qf-tap-sm inline-flex shrink-0 items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium transition",
                         !activeCategoryId
-                            ? "border-indigo-600 ring-2 ring-indigo-600/20"
-                            : "border-transparent hover:border-indigo-300"
+                            ? "border-indigo-200 bg-indigo-50 text-indigo-700"
+                            : "border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:text-indigo-700"
                     ].join(" ")}
                 >
-                    <span className="flex h-20 w-28 items-center justify-center bg-slate-100 text-sm font-bold text-slate-700">
-                        All services
-                    </span>
+                    <Icon name="grid" className="h-4 w-4" />
+                    All services
                 </button>
 
                 {categories.map((category) => (
@@ -126,51 +125,48 @@ function Services() {
                             navigate(`/customer/services/${category.id}`)
                         }
                         className={[
-                            "qf-snap-item qf-tap-sm group relative h-20 w-28 shrink-0 overflow-hidden rounded-2xl border-2 transition",
+                            "qf-snap-item qf-tap-sm inline-flex shrink-0 items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium transition",
                             activeCategoryId === category.id
-                                ? "border-indigo-600 ring-2 ring-indigo-600/20"
-                                : "border-transparent hover:border-indigo-300"
+                                ? "border-indigo-200 bg-indigo-50 text-indigo-700"
+                                : "border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:text-indigo-700"
                         ].join(" ")}
                     >
-                        <SmartImage
-                            src={getCategoryImage(category)}
-                            alt={category.name}
-                            seed={category.name}
-                            icon="grid"
-                            className="qf-img-zoom h-full w-full object-cover"
+                        <Icon
+                            name={getCategoryIcon(category)}
+                            className="h-4 w-4"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent" />
-                        <p className="absolute inset-x-0 bottom-0 p-2 text-left text-[11px] font-bold leading-tight text-white">
-                            {category.name}
-                        </p>
+                        {category.name}
                     </button>
                 ))}
             </div>
 
-            {/* Content */}
             {loading ? (
                 <div className="flex justify-center py-20">
                     <Spinner />
                 </div>
             ) : error ? (
-                <EmptyState title="Something went wrong" description={error} />
+                <EmptyState title="Unable to load services" description={error} />
             ) : services.length === 0 ? (
                 <EmptyState
                     title="No services found"
-                    description="Try a different search or category."
+                    description="Try another search or select a different category."
                 />
             ) : (
                 <>
-                    <p className="mb-4 mt-6 text-sm text-slate-500">
-                        <strong className="text-slate-900">{services.length}</strong>{" "}
+                    <p className="mb-5 mt-7 text-sm text-slate-600">
+                        <strong className="font-semibold text-slate-900">
+                            {services.length}
+                        </strong>{" "}
                         {services.length === 1 ? "service" : "services"} available
                         {activeCategory ? ` in ${activeCategory.name}` : ""}
                     </p>
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {services.map((service) => (
+
+                    <div className="qf-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {services.map((service, index) => (
                             <button
                                 key={service.id}
                                 type="button"
+                                style={{ "--qf-i": index % 8 }}
                                 onClick={() =>
                                     navigate(
                                         `/customer/providers?service_id=${service.id}`
@@ -178,34 +174,38 @@ function Services() {
                                 }
                                 className="group text-left"
                             >
-                                <Card className="flex h-full flex-col overflow-hidden p-0 transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-lg">
-                                    <div className="relative h-32 overflow-hidden">
-                                        <SmartImage
-                                            src={getServiceImage(service)}
-                                            alt={service.name}
-                                            seed={service.name}
-                                            icon="wrench"
-                                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                                        />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 to-transparent" />
-                                        <span className="absolute right-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-slate-700 shadow">
-                                            {service.category_name}
+                                <Card
+                                    hover
+                                    className="flex h-full flex-col p-6 transition hover:border-indigo-200"
+                                >
+                                    <div className="flex items-start justify-between gap-3">
+                                        <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-indigo-600">
+                                            <Icon
+                                                name={getServiceIcon(service)}
+                                                className="h-5 w-5"
+                                            />
                                         </span>
-                                    </div>
-                                    <div className="flex flex-1 flex-col p-5">
-                                        <h3 className="font-bold text-slate-900">
-                                            {service.name}
-                                        </h3>
-                                        {service.description && (
-                                            <p className="mt-1 flex-1 text-sm text-slate-600 line-clamp-2">
-                                                {service.description}
-                                            </p>
+                                        {service.category_name && (
+                                            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                                                {service.category_name}
+                                            </span>
                                         )}
-                                        <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 transition group-hover:gap-2.5">
-                                            Find providers
-                                            <Icon name="arrowRight" className="h-4 w-4" />
-                                        </span>
                                     </div>
+                                    <h3 className="mt-7 font-semibold text-slate-900">
+                                        {service.name}
+                                    </h3>
+                                    {service.description && (
+                                        <p className="mt-2 flex-1 text-sm leading-6 text-slate-600 line-clamp-2">
+                                            {service.description}
+                                        </p>
+                                    )}
+                                    <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600">
+                                        Find providers
+                                        <Icon
+                                            name="arrowRight"
+                                            className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                                        />
+                                    </span>
                                 </Card>
                             </button>
                         ))}

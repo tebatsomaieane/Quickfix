@@ -12,9 +12,25 @@ import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
 import Spinner from "../../components/ui/Spinner";
 import Icon from "../../components/ui/Icon";
-import { onEvent } from "../../services/realtimeService";
+import { isStreamConnected, onEvent } from "../../services/realtimeService";
 import useActionFeedback from "../../hooks/useActionFeedback";
 import { formatMessageDay, formatRelativeTime } from "../../lib/format";
+
+const SEND_TIMEOUT_MS = 30000;
+const POLL_THREAD_CONNECTED_MS = 30000;
+const POLL_THREAD_FALLBACK_MS = 15000;
+const POLL_LIST_CONNECTED_MS = 45000;
+const POLL_LIST_FALLBACK_MS = 20000;
+const PENDING_MATCH_WINDOW_MS = 300000;
+
+const withTimeout = (task, timeoutMs) =>
+    new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+            reject(new Error("Request timed out"));
+        }, timeoutMs);
+
+        task().then(resolve, reject).finally(() => clearTimeout(timer));
+    });
 
 function Messages() {
     const { user } = useAuth();
@@ -35,6 +51,17 @@ function Messages() {
         useActionFeedback();
 
     const threadEndRef = useRef(null);
+    const pendingRef = useRef(new Map());
+    const sendSeqRef = useRef(0);
+    const listInFlightRef = useRef(false);
+    const listQueuedRef = useRef(false);
+    const loadListRef = useRef(null);
+    const submitRef = useRef(null);
+    const threadRefreshRef = useRef({
+        inFlight: false,
+        queued: false,
+        stopped: false
+    });
 
     const isProvider = user?.role === "PROVIDER";
     const basePath = isProvider ? "/provider/messages" : "/customer/messages";
@@ -74,6 +101,14 @@ function Messages() {
     }, [conversations, nameFor, query]);
 
     const loadList = useCallback(({ silent = false } = {}) => {
+        if (listInFlightRef.current) {
+            listQueuedRef.current = true;
+
+            return;
+        }
+
+        listInFlightRef.current = true;
+
         fetchMyConversations()
             .then((data) => setConversations(data?.data?.conversations || []))
             .catch(() => {
@@ -82,8 +117,20 @@ function Messages() {
                 if (!silent) {
                     setError("Unable to load conversations.");
                 }
+            })
+            .finally(() => {
+                listInFlightRef.current = false;
+
+                if (listQueuedRef.current) {
+                    listQueuedRef.current = false;
+                    loadListRef.current?.({ silent: true });
+                }
             });
     }, []);
+
+    useEffect(() => {
+        loadListRef.current = loadList;
+    }, [loadList]);
 
     // Marking read clears the nav badge, so it may only happen while the user
     // can actually see the thread. A hidden tab polling an open conversation
@@ -117,7 +164,35 @@ function Messages() {
                 return conversation;
             }
 
-            const pending = (prev.messages || []).filter((m) => m.pending);
+            const serverMessages = conversation.messages || [];
+            const serverIds = new Set(
+                serverMessages.map((message) => String(message.id))
+            );
+            const pending = (prev.messages || []).filter((message) => {
+                if (!message.pending) {
+                    return false;
+                }
+
+                const meta = pendingRef.current.get(message.id);
+
+                if (
+                    meta?.canonicalId &&
+                    serverIds.has(String(meta.canonicalId))
+                ) {
+                    return false;
+                }
+
+                const sentAt =
+                    meta?.createdAt ?? Date.parse(message.created_at);
+
+                return !serverMessages.some((candidate) =>
+                    candidate.sender_id === message.sender_id &&
+                    candidate.message === message.message &&
+                    Math.abs(
+                        Date.parse(candidate.created_at) - sentAt
+                    ) < PENDING_MATCH_WINDOW_MS
+                );
+            });
 
             if (pending.length === 0) {
                 return conversation;
@@ -125,10 +200,159 @@ function Messages() {
 
             return {
                 ...conversation,
-                messages: [...conversation.messages, ...pending]
+                messages: [...serverMessages, ...pending]
             };
         });
     }, []);
+
+    const refreshThread = useCallback(async () => {
+        if (!conversationId) {
+            loadList({ silent: true });
+
+            return;
+        }
+
+        const state = threadRefreshRef.current;
+
+        if (state.inFlight) {
+            state.queued = true;
+
+            return;
+        }
+
+        state.inFlight = true;
+
+        try {
+            do {
+                state.queued = false;
+
+                if (state.stopped || document.hidden) {
+                    break;
+                }
+
+                const data = await fetchConversation(conversationId);
+
+                if (state.stopped) {
+                    return;
+                }
+
+                const conversation = data?.data ?? null;
+
+                mergePending(conversation);
+                await markReadIfVisible(conversation);
+                loadList({ silent: true });
+            } while (
+                state.queued &&
+                !state.stopped &&
+                !document.hidden
+            );
+        } catch {
+            // ignore transient network failures
+        } finally {
+            state.inFlight = false;
+        }
+    }, [conversationId, loadList, markReadIfVisible, mergePending]);
+
+    const upsertPending = useCallback(
+        (tempId, text, conversationId) => {
+            const meta = pendingRef.current.get(tempId);
+
+            setActive((prev) => {
+                if (!prev || prev.id !== conversationId) {
+                    return prev;
+                }
+
+                const bubble = {
+                    id: tempId,
+                    sender_id: user?.id,
+                    message: text,
+                    is_read: false,
+                    pending: true,
+                    created_at: new Date(
+                        meta?.createdAt || Date.now()
+                    ).toISOString()
+                };
+
+                return {
+                    ...prev,
+                    messages: [
+                        ...(prev.messages || []).filter(
+                            (message) => message.id !== tempId
+                        ),
+                        bubble
+                    ]
+                };
+            });
+        },
+        [user?.id]
+    );
+
+    const submitMessage = useCallback(
+        async (tempId, text, conversationId) => {
+            upsertPending(tempId, text, conversationId);
+            setDraft("");
+
+            const { ok, data } = await run(
+                () =>
+                    withTimeout(
+                        () => sendMessage(conversationId, text),
+                        SEND_TIMEOUT_MS
+                    ),
+                {
+                    retry: () =>
+                        submitRef.current?.(tempId, text, conversationId)
+                }
+            );
+
+            if (!ok) {
+                pendingRef.current.delete(tempId);
+                setActive((prev) =>
+                    prev && prev.id === conversationId
+                        ? {
+                              ...prev,
+                              messages: (prev.messages || []).filter(
+                                  (message) => message.id !== tempId
+                              )
+                          }
+                        : prev
+                );
+                setDraft(text);
+
+                return;
+            }
+
+            const sent = data?.data;
+            const meta = pendingRef.current.get(tempId);
+
+            if (meta && sent) {
+                meta.canonicalId = sent.id;
+            }
+
+            setActive((prev) => {
+                if (!prev || prev.id !== conversationId) {
+                    return prev;
+                }
+
+                const rest = (prev.messages || []).filter(
+                    (message) =>
+                        message.id !== tempId &&
+                        (!sent || String(message.id) !== String(sent.id))
+                );
+
+                return {
+                    ...prev,
+                    messages: sent ? [...rest, sent] : rest
+                };
+            });
+
+            loadList();
+        },
+        [loadList, run, upsertPending]
+    );
+
+    useEffect(() => {
+        submitRef.current = submitMessage;
+    }, [submitMessage]);
 
     useEffect(() => {
         let cancelled = false;
@@ -192,87 +416,67 @@ function Messages() {
     }, [conversationId, markReadIfVisible]);
 
     // Refresh the open thread - or the inbox when no thread is open - so new
-    // messages appear without a manual reload. The inbox needs its own timer:
-    // without it a dropped real-time stream leaves the list frozen until the
-    // page is reloaded. Ticks are skipped while the tab is hidden.
+    // messages appear without a manual reload. The polling timer backs off
+    // further while the stream is healthy and tightens when it is not; ticks
+    // are skipped while the tab is hidden.
     useEffect(() => {
-        let stopped = false;
-
-        const tick = async () => {
-            if (stopped || document.hidden) {
-                return;
-            }
-
-            if (!conversationId) {
-                loadList({ silent: true });
-
-                return;
-            }
-
-            try {
-                const data = await fetchConversation(conversationId);
-
-                if (stopped) return;
-
-                const conversation = data?.data ?? null;
-
-                mergePending(conversation);
-                await markReadIfVisible(conversation);
-                loadList({ silent: true });
-            } catch {
-                // ignore transient network failures
-            }
+        threadRefreshRef.current = {
+            inFlight: false,
+            queued: false,
+            stopped: false
         };
+        pendingRef.current.clear();
 
-        const timer = setInterval(tick, conversationId ? 15000 : 20000);
+        const state = threadRefreshRef.current;
+        let timer = null;
+
+        const schedule = () => {
+            clearTimeout(timer);
+
+            const connected = isStreamConnected();
+            const delay = conversationId
+                ? connected
+                    ? POLL_THREAD_CONNECTED_MS
+                    : POLL_THREAD_FALLBACK_MS
+                : connected
+                    ? POLL_LIST_CONNECTED_MS
+                    : POLL_LIST_FALLBACK_MS;
+
+            timer = setTimeout(() => {
+                refreshThread();
+                schedule();
+            }, delay);
+        };
 
         // Coming back to the tab should show the latest immediately rather
         // than waiting out the rest of the interval.
         const onVisible = () => {
             if (!document.hidden) {
-                tick();
+                refreshThread();
+                schedule();
             }
         };
 
+        const onReady = () => {
+            onVisible();
+        };
+
+        schedule();
         document.addEventListener("visibilitychange", onVisible);
         window.addEventListener("focus", onVisible);
 
+        const unsubscribeReady = onEvent("ready", onReady);
+        const unsubscribeConversation = onEvent("conversation", refreshThread);
+
         return () => {
-            stopped = true;
-            clearInterval(timer);
+            state.stopped = true;
+            clearTimeout(timer);
             document.removeEventListener("visibilitychange", onVisible);
             window.removeEventListener("focus", onVisible);
+            unsubscribeReady();
+            unsubscribeConversation();
         };
-    }, [conversationId, mergePending, markReadIfVisible, loadList]);
-
-    // Near-instant updates via the real-time stream; the interval poll above
-    // stays as a safety net when the stream is unavailable.
-    useEffect(() => {
-        const refreshThread = async () => {
-            if (!conversationId) {
-                loadList({ silent: true });
-
-                return;
-            }
-
-            try {
-                const data = await fetchConversation(conversationId);
-
-                const conversation = data?.data ?? null;
-
-                mergePending(conversation);
-                await markReadIfVisible(conversation);
-            } catch {
-                // ignore - the poll will retry
-            }
-        };
-
-        const unsubscribe = onEvent("conversation", () => {
-            refreshThread();
-        });
-
-        return unsubscribe;
-    }, [conversationId, mergePending, markReadIfVisible, loadList]);
+    }, [conversationId, refreshThread]);
 
     const threadRef = useRef(null);
 
@@ -327,80 +531,25 @@ function Messages() {
     const handleSend = async (e) => {
         e.preventDefault();
 
-        // The composer is a chat box, so an empty box is not an error worth a
-        // red field -- the send button is simply disabled. The check is here so
-        // the form cannot be submitted with the keyboard while it is disabled.
         const text = draft.trim();
 
-        if (!text || !active) {
+        if (!text || !active || sending) {
             return;
         }
 
-        // Sending is a deliberate action, so always reveal the new bubble even
-        // if the user had scrolled up to read history.
         stickToBottomRef.current = true;
 
-        // Paint the bubble instantly. Waiting on the round trip made a normal
-        // send feel laggy on a phone, so the message shows as pending and is
-        // swapped for the server's copy the moment it lands.
-        const tempId = `pending-${Date.now()}`;
-        const optimistic = {
-            id: tempId,
-            sender_id: user?.id,
-            message: text,
-            is_read: false,
-            pending: true,
-            created_at: new Date().toISOString()
-        };
+        const conversationId = active.id;
+        const tempId = `pending-${Date.now()}-${sendSeqRef.current++}`;
 
-        setActive((prev) =>
-            prev
-                ? { ...prev, messages: [...(prev.messages || []), optimistic] }
-                : prev
-        );
-        setDraft("");
-
-        const { ok, data } = await run(() => sendMessage(active.id, text), {
-            retry: true
+        pendingRef.current.set(tempId, {
+            text,
+            senderId: user?.id,
+            createdAt: Date.now(),
+            canonicalId: null
         });
 
-        // On failure the optimistic bubble is rolled back and the typed text is
-        // restored, so a dropped connection never costs the user the message.
-        if (!ok) {
-            setActive((prev) =>
-                prev
-                    ? {
-                          ...prev,
-                          messages: (prev.messages || []).filter(
-                              (m) => m.id !== tempId
-                          )
-                      }
-                    : prev
-            );
-            setDraft(text);
-
-            return;
-        }
-
-        const sent = data?.data;
-
-        // Replace the pending bubble with the server's canonical row (real id,
-        // timestamp). Falling back to dropping it still leaves the thread
-        // correct because the next refresh re-reads from the server.
-        setActive((prev) => {
-            if (!prev) {
-                return prev;
-            }
-
-            const rest = (prev.messages || []).filter((m) => m.id !== tempId);
-
-            return {
-                ...prev,
-                messages: sent ? [...rest, sent] : rest
-            };
-        });
-
-        loadList();
+        await submitMessage(tempId, text, conversationId);
     };
 
     const otherParty = active

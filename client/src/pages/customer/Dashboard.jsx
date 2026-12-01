@@ -23,7 +23,7 @@ import {
     statusColor,
     statusLabel
 } from "../../lib/format";
-import { getCategoryImage, getBusinessImage } from "../../lib/visuals";
+import { getCategoryIcon, getBusinessImage } from "../../lib/visuals";
 
 function StoreCard({ ad, wide = false }) {
     return (
@@ -187,32 +187,28 @@ function CustomerDashboard() {
 
     return (
         <div>
-            {/* Welcome banner */}
-            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 shadow-xl shadow-indigo-200/50">
-                <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
-                <div className="absolute -bottom-24 right-24 h-64 w-64 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
-                <div className="grid gap-0 lg:grid-cols-2">
-                    <div className="p-5 sm:p-8">
-                        <p className="text-[11px] font-bold uppercase tracking-widest text-indigo-200">
+            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                    <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                             {new Date().toLocaleDateString("en-GB", {
                                 weekday: "long",
                                 day: "numeric",
                                 month: "long"
                             })}
                         </p>
-                        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
                             Welcome back, {user?.first_name}
                         </h1>
-                        <p className="mt-2 max-w-md text-sm leading-relaxed text-indigo-100">
-                            What needs fixing today? Post a request and let
-                            verified local providers compete for your job — or
-                            browse the marketplace for ideas.
+                        <p className="mt-2 max-w-xl text-sm leading-7 text-slate-600">
+                            Post a request and review offers from verified local
+                            providers, or browse the service catalogue.
                         </p>
-                        <div className="mt-6 flex flex-wrap gap-2.5">
+                        <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
                             <Button
                                 as={Link}
                                 to="/customer/requests/new"
-                                className="min-w-0 w-full bg-white text-indigo-700 shadow-lg hover:bg-indigo-50 sm:w-auto"
+                                className="w-full sm:w-auto"
                             >
                                 <Icon name="plus" className="h-4 w-4" />
                                 Post a request
@@ -220,21 +216,23 @@ function CustomerDashboard() {
                             <Button
                                 as={Link}
                                 to="/customer/services"
-                                variant="ghost"
-                                className="min-w-0 w-full text-white hover:bg-white/10 sm:w-auto"
+                                variant="outline"
+                                className="w-full sm:w-auto"
                             >
                                 Browse services
                             </Button>
                         </div>
                     </div>
-                    <div className="relative hidden lg:block">
-                        <SmartImage
-                            alt="A provider at work"
-                            seed="customer welcome"
-                            icon="wrench"
-                            className="h-full min-h-[16rem] w-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-l from-transparent to-violet-700/40" />
+                    <div className="hidden w-64 shrink-0 rounded-2xl border border-slate-200 bg-slate-50 p-5 lg:block">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-indigo-600">
+                            <Icon name="shield" className="h-5 w-5" />
+                        </span>
+                        <p className="mt-4 text-sm font-semibold text-slate-900">
+                            Verified providers
+                        </p>
+                        <p className="mt-1 text-sm leading-6 text-slate-600">
+                            Review offers and history before you hire.
+                        </p>
                     </div>
                 </div>
             </section>
@@ -327,58 +325,67 @@ function CustomerDashboard() {
             {/* Category tiles */}
             {categories.length > 0 && (
                 <section className="mt-7 sm:mt-8">
-                    <h2 className="mb-3 text-lg font-bold text-slate-900">
+                    <h2 className="mb-3 text-lg font-semibold tracking-tight text-slate-900">
                         Browse by category
                     </h2>
 
-                    {/* Phones get a rail that drifts left so more than one
-                        category is discoverable without a long scroll. */}
                     <div className="lg:hidden">
-                        <MediaRail
-                            label="Service categories"
-                            speed={24}
-                            railClassName="qf-rail-fade"
-                        >
+                        <MediaRail label="Service categories" auto={false}>
                             {categories.map((category) => (
                                 <Link
                                     key={category.id}
                                     to={`/customer/services/${category.id}`}
-                                    className="qf-lift group relative h-24 w-[9.5rem] shrink-0 overflow-hidden rounded-2xl shadow-sm sm:h-28 sm:w-40"
+                                    className="qf-lift flex h-32 w-[11rem] shrink-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-indigo-200 sm:w-44"
                                 >
-                                    <SmartImage
-                                        src={getCategoryImage(category)}
-                                        alt={category.name}
-                                        seed={category.name}
-                                        icon="grid"
-                                        className="qf-img-zoom h-full w-full object-cover"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/10 to-transparent" />
-                                    <p className="absolute inset-x-0 bottom-0 p-2.5 text-sm font-bold text-white">
-                                        {category.name}
-                                    </p>
+                                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-indigo-600">
+                                        <Icon
+                                            name={getCategoryIcon(category)}
+                                            className="h-4 w-4"
+                                        />
+                                    </span>
+                                    <div className="mt-auto">
+                                        <p className="text-sm font-semibold text-slate-900 line-clamp-1">
+                                            {category.name}
+                                        </p>
+                                        {category.description && (
+                                            <p className="mt-1 text-xs leading-5 text-slate-500 line-clamp-1">
+                                                {category.description}
+                                            </p>
+                                        )}
+                                    </div>
                                 </Link>
                             ))}
                         </MediaRail>
                     </div>
 
-                    <div className="hidden grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid">
-                        {categories.map((category) => (
+                    <div className="qf-stagger hidden grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid">
+                        {categories.map((category, index) => (
                             <Link
                                 key={category.id}
                                 to={`/customer/services/${category.id}`}
-                                className="qf-lift group relative h-24 overflow-hidden rounded-2xl shadow-sm sm:h-28"
+                                style={{ "--qf-i": index % 8 }}
+                                className="qf-lift group relative flex h-32 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-indigo-200"
                             >
-                                <SmartImage
-                                    src={getCategoryImage(category)}
-                                    alt={category.name}
-                                    seed={category.name}
-                                    icon="grid"
-                                    className="qf-img-zoom h-full w-full object-cover"
+                                <Icon
+                                    name="arrowRight"
+                                    className="absolute right-5 top-5 h-4 w-4 text-slate-300 transition group-hover:text-indigo-600"
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/10 to-transparent" />
-                                <p className="absolute inset-x-0 bottom-0 p-2.5 text-sm font-bold text-white">
-                                    {category.name}
-                                </p>
+                                <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-indigo-600">
+                                    <Icon
+                                        name={getCategoryIcon(category)}
+                                        className="h-4 w-4"
+                                    />
+                                </span>
+                                <div className="mt-auto">
+                                    <p className="text-sm font-semibold text-slate-900">
+                                        {category.name}
+                                    </p>
+                                    {category.description && (
+                                        <p className="mt-1 text-xs leading-5 text-slate-500 line-clamp-2">
+                                            {category.description}
+                                        </p>
+                                    )}
+                                </div>
                             </Link>
                         ))}
                     </div>

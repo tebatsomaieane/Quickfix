@@ -105,10 +105,19 @@ async function ensureSchema() {
                     otp_hash VARCHAR(64) NOT NULL,
                     otp_expires DATETIME NOT NULL,
                     otp_attempts INT NOT NULL DEFAULT 0,
+                    status ENUM('PENDING', 'CONFIRMED') NOT NULL DEFAULT 'PENDING',
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                         ON UPDATE CURRENT_TIMESTAMP
                 )`
+            );
+        }
+
+        if (!(await columnExists(connection, "registration_verifications", "status"))) {
+            await connection.query(
+                `ALTER TABLE registration_verifications
+                 ADD COLUMN status ENUM('PENDING', 'CONFIRMED') NOT NULL DEFAULT 'PENDING'
+                 AFTER otp_attempts`
             );
         }
 

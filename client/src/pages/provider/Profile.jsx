@@ -346,7 +346,7 @@ function ProviderProfile() {
                                 onBlur={handleBlur}
                                 maxLength={255}
                                 error={fieldErrors.location}
-                                placeholder="e.g. Maseru"
+                                placeholder="Town or district"
                             />
 
                             <Input
@@ -358,7 +358,7 @@ function ProviderProfile() {
                                 onBlur={handleBlur}
                                 maxLength={255}
                                 error={fieldErrors.service_area}
-                                placeholder="e.g. Maseru & Berea districts"
+                                placeholder="Area or district served"
                             />
                         </div>
 

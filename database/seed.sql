@@ -9,7 +9,7 @@
 --   * NO fake/demo users, and no Unsplash/stock imagery. All photos,
 --     videos and portrait images are uploaded by real Basotho users
 --     through the app (see /api/uploads). Brand tiles fall back to
---     a branded gradient placeholder until media is uploaded.
+--     a neutral card placeholder until media is uploaded.
 --
 -- Admin default password:  Admin@Lesotho2026
 --   CHANGE THIS after your first login.
@@ -43,6 +43,7 @@ TRUNCATE TABLE service_requests;
 TRUNCATE TABLE provider_profiles;
 TRUNCATE TABLE customer_profiles;
 TRUNCATE TABLE password_reset_tokens;
+TRUNCATE TABLE registration_verifications;
 TRUNCATE TABLE users;
 SET FOREIGN_KEY_CHECKS = 1;
 

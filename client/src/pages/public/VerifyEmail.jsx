@@ -12,7 +12,6 @@ import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
 import Logo from "../../components/ui/Logo";
 import AuthShell from "../../components/auth/AuthShell";
-import loginHeroImage from "../../assets/electrician.jpg";
 
 const ROLE_PATHS = {
     CUSTOMER: "/customer/dashboard",
@@ -22,9 +21,9 @@ const ROLE_PATHS = {
 };
 
 const HIGHLIGHTS = [
-    "One quick code confirms it's really you",
-    "Keeps your account and requests safe",
-    "Takes less than a minute"
+    "A six-digit code verifies your email address",
+    "Verification protects your account and requests",
+    "Resend the code if it does not arrive"
 ];
 
 const PIN_PATTERN = /^\d{6}$/;
@@ -95,14 +94,19 @@ function VerifyEmail() {
             if (
                 code === "REGISTRATION_EXPIRED" ||
                 code === "REGISTRATION_NOT_FOUND" ||
-                code === "REGISTRATION_REJECTED"
+                code === "REGISTRATION_ATTEMPTS_EXCEEDED" ||
+                code === "REGISTRATION_ALREADY_CONFIRMED"
             ) {
                 setRestart(true);
             }
 
+            if (code === "REGISTRATION_REJECTED") {
+                setPin("");
+            }
+
             setError(
                 serverError?.message ||
-                    "That code could not be verified. Try again."
+                    "That code could not be verified. No account was created. Try again."
             );
         } finally {
             setVerifying(false);
@@ -162,9 +166,6 @@ function VerifyEmail() {
 
     return (
         <AuthShell
-            image={loginHeroImage}
-            imageSeed="Verified professional at work in Lesotho"
-            imageIcon="checkBadge"
             eyebrow="Confirm your email and you're in."
             highlights={HIGHLIGHTS}
         >
@@ -174,7 +175,7 @@ function VerifyEmail() {
                     Verify your email
                 </h1>
                 <p className="mt-2 text-sm text-slate-600">
-                    Enter the single 6-digit code we emailed you to finish creating your account.
+                    Enter the 6-digit code we emailed you. Your account is created only after this code is confirmed.
                 </p>
 
                 <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -219,7 +220,7 @@ function VerifyEmail() {
                             name="pin"
                             inputMode="numeric"
                             autoComplete="one-time-code"
-                            placeholder="••••••"
+                            placeholder="6-digit code"
                             value={pin}
                             onChange={(e) => {
                                 setPin(

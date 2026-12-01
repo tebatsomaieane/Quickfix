@@ -1,32 +1,28 @@
 import { useEffect, useState } from "react";
-import SmartImage from "../ui/SmartImage";
 import Icon from "../ui/Icon";
 import { fetchMarketOverview } from "../../services/catalogueService";
 
-const FLOATING_TONES = {
+const STAT_TONES = {
     emerald: {
-        box: "bg-emerald-500/20 text-emerald-300",
+        box: "border-emerald-100 bg-emerald-50 text-emerald-700",
         icon: "checkBadge"
     },
     amber: {
-        box: "bg-amber-500/20 text-amber-300",
+        box: "border-amber-100 bg-amber-50 text-amber-700",
         icon: "star"
     },
     indigo: {
-        box: "bg-indigo-500/20 text-indigo-300",
+        box: "border-indigo-100 bg-indigo-50 text-indigo-700",
         icon: "users"
     },
     sky: {
-        box: "bg-sky-500/20 text-sky-300",
+        box: "border-sky-100 bg-sky-50 text-sky-700",
         icon: "briefcase"
     }
 };
 
 function AuthShell({
     children,
-    image,
-    imageSeed = "",
-    imageIcon = "grid",
     eyebrow = "Get your job done, the easy way.",
     highlights = [],
     stats = []
@@ -80,8 +76,8 @@ function AuthShell({
     const floating = stats.length > 0 ? stats : liveStats;
 
     const safeStats = floating.map((stat) => ({
-        charge: FLOATING_TONES[stat.tone] || FLOATING_TONES.indigo,
-        icon: stat.icon || FLOATING_TONES.indigo.icon,
+        charge: STAT_TONES[stat.tone] || STAT_TONES.indigo,
+        icon: stat.icon || STAT_TONES.indigo.icon,
         ...stat
     }));
 
@@ -91,100 +87,67 @@ function AuthShell({
                 mobile browser chrome, and the extra bottom padding keeps the
                 submit button clear of the on-screen keyboard. */}
             <div className="mx-auto flex min-h-[100dvh] max-w-7xl flex-col justify-center px-4 pb-[max(env(safe-area-inset-bottom),3rem)] pt-6 sm:px-6 lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-8 lg:py-12">
-                {/* Mobile image banner */}
-                <div className="relative mb-8 overflow-hidden rounded-3xl shadow-xl shadow-slate-200/60 ring-1 ring-slate-900/5 lg:hidden">
-                    <SmartImage
-                        src={image}
-                        alt={eyebrow}
-                        seed={imageSeed}
-                        icon={imageIcon}
-                        eager
-                        className="h-44 w-full object-cover object-[center_30%] sm:h-56"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/30 to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 p-5">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur">
-                            <Icon name="sparkles" className="h-3 w-3" />
+                <aside className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:order-2 lg:mb-0 lg:p-10">
+                    <div className="flex items-center gap-3">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-indigo-600">
+                            <Icon name="shield" className="h-5 w-5" />
+                        </span>
+                        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
                             QuickFix
                         </span>
-                        <h2 className="mt-2 text-xl font-extrabold leading-tight text-white">
-                            {eyebrow}
-                        </h2>
-                        {highlights.length > 0 && (
-                            <p className="mt-1 text-xs text-indigo-100">
-                                {highlights[0]}
-                            </p>
-                        )}
                     </div>
-                </div>
 
-                {/* Form side */}
-                <div className="mx-auto w-full max-w-md">{children}</div>
+                    <h2 className="mt-8 text-2xl font-semibold tracking-tight text-slate-900">
+                        {eyebrow}
+                    </h2>
 
-                {/* Visual side */}
-                <div className="relative hidden lg:block">
-                    <div className="relative overflow-hidden rounded-3xl shadow-2xl shadow-indigo-200/50 ring-1 ring-slate-900/10">
-                        <SmartImage
-                            src={image}
-                            alt={eyebrow}
-                            seed={imageSeed}
-                            icon={imageIcon}
-                            eager
-                            className="h-[36rem] w-full object-cover object-[center_30%]"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-indigo-950/95 via-indigo-900/30 to-transparent" />
+                    {highlights.length > 0 && (
+                        <ul className="mt-6 space-y-3 border-t border-slate-200 pt-6">
+                            {highlights.map((item) => (
+                                <li
+                                    key={item}
+                                    className="flex items-start gap-3 text-sm text-slate-600"
+                                >
+                                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-indigo-600">
+                                        <Icon name="check" className="h-3 w-3" />
+                                    </span>
+                                    {item}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
 
-                        {/* Floating stat cards */}
-                        {safeStats.length > 0 && (
-                            <div className="absolute right-5 top-5 hidden max-w-[15rem] flex-col gap-2.5 sm:flex">
-                                {safeStats.slice(0, 3).map((stat) => (
-                                    <div
-                                        key={stat.label}
-                                        className="flex items-center gap-3 rounded-2xl border border-white/15 bg-slate-900/85 px-4 py-3 shadow-xl backdrop-blur"
+                    {safeStats.length > 0 && (
+                        <dl className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-3 lg:grid-cols-1">
+                            {safeStats.slice(0, 3).map((stat) => (
+                                <div
+                                    key={stat.label}
+                                    className="flex items-center gap-3 bg-white px-4 py-4"
+                                >
+                                    <span
+                                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${stat.charge.box}`}
                                     >
-                                        <span
-                                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${stat.charge.box}`}
-                                        >
-                                            <Icon
-                                                name={stat.icon}
-                                                className="h-5 w-5"
-                                            />
-                                        </span>
-                                        <div>
-                                            <p className="text-sm font-bold text-white">
-                                                {stat.value}
-                                            </p>
-                                            <p className="text-[11px] text-slate-300">
-                                                {stat.label}
-                                            </p>
-                                        </div>
+                                        <Icon
+                                            name={stat.icon}
+                                            className="h-4 w-4"
+                                        />
+                                    </span>
+                                    <div>
+                                        <dt className="text-[11px] text-slate-500">
+                                            {stat.label}
+                                        </dt>
+                                        <dd className="text-sm font-semibold text-slate-900">
+                                            {stat.value}
+                                        </dd>
                                     </div>
-                                ))}
-                            </div>
-                        )}
+                                </div>
+                            ))}
+                        </dl>
+                    )}
+                </aside>
 
-                        <div className="absolute inset-x-0 bottom-0 p-8">
-                            <h2 className="text-2xl font-extrabold tracking-tight text-white">
-                                {eyebrow}
-                            </h2>
-                            <ul className="mt-4 space-y-2.5">
-                                {highlights.map((item) => (
-                                    <li
-                                        key={item}
-                                        className="flex items-center gap-2.5 text-sm text-indigo-100"
-                                    >
-                                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/20 text-white">
-                                            <Icon
-                                                name="check"
-                                                className="h-3.5 w-3.5"
-                                            />
-                                        </span>
-                                        {item}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </div>
+                <div className="mx-auto w-full max-w-md lg:order-1">
+                    {children}
                 </div>
             </div>
         </div>

@@ -1,36 +1,53 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchMyConversations } from "../services/conversationService";
-import { onEvent } from "../services/realtimeService";
+import { isStreamConnected, onEvent } from "../services/realtimeService";
 
 // Total unread message count across every conversation, kept fresh enough to
 // drive the nav badge without hammering the API:
 //
-//   - a single lightweight list fetch every 45s, skipped while the tab is
-//     hidden (a background tab has nobody looking at a badge);
+//   - a single lightweight list fetch every 45s while the stream is healthy
+//     (20s when it is not), skipped entirely while the tab is hidden;
 //   - an immediate refresh on the real-time "conversation" hint, debounced so
 //     a burst of messages produces one fetch, not one per message.
 export function useUnreadMessages(enabled = true) {
     const [unread, setUnread] = useState(0);
     const inFlight = useRef(false);
+    const queued = useRef(false);
+    const stopped = useRef(false);
 
     const refresh = useCallback(async () => {
-        if (!enabled || inFlight.current) {
+        if (!enabled || stopped.current) {
+            return;
+        }
+
+        if (inFlight.current) {
+            queued.current = true;
+
             return;
         }
 
         inFlight.current = true;
 
         try {
-            const data = await fetchMyConversations();
-            const conversations = data?.data?.conversations || [];
+            do {
+                queued.current = false;
 
-            setUnread(
-                conversations.reduce(
-                    (total, conversation) =>
-                        total + (Number(conversation.unread_count) || 0),
-                    0
-                )
-            );
+                const data = await fetchMyConversations();
+
+                if (stopped.current) {
+                    return;
+                }
+
+                const conversations = data?.data?.conversations || [];
+
+                setUnread(
+                    conversations.reduce(
+                        (total, conversation) =>
+                            total + (Number(conversation.unread_count) || 0),
+                        0
+                    )
+                );
+            } while (queued.current && !document.hidden && !stopped.current);
         } catch {
             // badge is non-critical; the next tick retries
         } finally {
@@ -39,48 +56,74 @@ export function useUnreadMessages(enabled = true) {
     }, [enabled]);
 
     useEffect(() => {
+        stopped.current = false;
+
         if (!enabled) {
             setUnread(0);
 
-            return undefined;
+            return () => {
+                stopped.current = true;
+            };
         }
 
-        let stopped = false;
+        let timer = null;
         let debounce = null;
 
-        const tick = () => {
+        const schedule = () => {
+            clearTimeout(timer);
+
+            const delay = isStreamConnected() ? 45000 : 20000;
+
+            timer = setTimeout(() => {
+                if (!document.hidden) {
+                    refresh();
+                }
+
+                schedule();
+            }, delay);
+        };
+
+        const flush = () => {
             if (!document.hidden) {
                 refresh();
             }
         };
-
-        tick();
-
-        const timer = setInterval(tick, 45000);
 
         const onVisible = () => {
             if (!document.hidden) {
                 refresh();
+                schedule();
             }
         };
 
-        document.addEventListener("visibilitychange", onVisible);
-
-        const unsubscribe = onEvent("conversation", () => {
+        const onHint = () => {
             clearTimeout(debounce);
-            debounce = setTimeout(() => {
-                if (!stopped) {
-                    refresh();
-                }
-            }, 600);
-        });
+            debounce = setTimeout(flush, 300);
+        };
+
+        const onReady = () => {
+            clearTimeout(debounce);
+            flush();
+            schedule();
+        };
+
+        refresh();
+        schedule();
+
+        document.addEventListener("visibilitychange", onVisible);
+        window.addEventListener("focus", onVisible);
+
+        const unsubscribeHint = onEvent("conversation", onHint);
+        const unsubscribeReady = onEvent("ready", onReady);
 
         return () => {
-            stopped = true;
+            stopped.current = true;
             clearTimeout(debounce);
-            clearInterval(timer);
+            clearTimeout(timer);
             document.removeEventListener("visibilitychange", onVisible);
-            unsubscribe();
+            window.removeEventListener("focus", onVisible);
+            unsubscribeHint();
+            unsubscribeReady();
         };
     }, [enabled, refresh]);
 

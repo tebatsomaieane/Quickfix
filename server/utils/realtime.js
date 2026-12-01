@@ -11,7 +11,23 @@
 // pub/sub. Clients keep polling as a safety net either way.
 
 const clients = new Map();
-const HEARTBEAT_MS = 25000;
+const heartbeats = new WeakMap();
+const HEARTBEAT_MS = 20000;
+const RECONNECT_DELAY_MS = 3000;
+
+const writeRaw = (res, chunk) => {
+    if (res.writableEnded || res.destroyed) {
+        return false;
+    }
+
+    try {
+        res.write(chunk);
+
+        return true;
+    } catch {
+        return false;
+    }
+};
 
 const sseHeaders = (res) => {
     res.setHeader("Content-Type", "text/event-stream");
@@ -20,11 +36,15 @@ const sseHeaders = (res) => {
     res.setHeader("X-Accel-Buffering", "no");
 
     res.flushHeaders();
+    writeRaw(res, `retry: ${RECONNECT_DELAY_MS}\n\n`);
 };
 
 const writeEvent = (res, event, data) => {
-    res.write(`event: ${event}\n`);
-    res.write(`data: ${JSON.stringify(data)}\n\n`);
+    if (!/^[a-zA-Z][\w-]*$/.test(event)) {
+        return false;
+    }
+
+    return writeRaw(res, `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 };
 
 // Unsubscribe a response from a user's set.
@@ -42,8 +62,46 @@ const unsubscribe = (userId, res) => {
     }
 };
 
+const cleanupClient = (userId, res) => {
+    const heartbeat = heartbeats.get(res);
+
+    if (heartbeat) {
+        clearInterval(heartbeat);
+        heartbeats.delete(res);
+    }
+
+    unsubscribe(userId, res);
+};
+
+const safePayload = (event, payload) => {
+    const at =
+        typeof payload?.at === "string"
+            ? payload.at
+            : new Date().toISOString();
+
+    if (event === "conversation") {
+        return {
+            conversationId: payload?.conversationId,
+            at
+        };
+    }
+
+    if (event === "notification") {
+        return {
+            type: typeof payload?.type === "string" ? payload.type : undefined,
+            at
+        };
+    }
+
+    return { at };
+};
+
 // Subscribe a user's SSE response to push events. Returns a cleanup fn.
 const subscribe = (userId, res) => {
+    if (!userId) {
+        return () => {};
+    }
+
     if (!clients.has(userId)) {
         clients.set(userId, new Set());
     }
@@ -54,15 +112,20 @@ const subscribe = (userId, res) => {
     writeEvent(res, "ready", { at: new Date().toISOString() });
 
     const heartbeat = setInterval(() => {
-        res.write(": ping\n\n");
+        if (!writeRaw(res, ": ping\n\n")) {
+            cleanupClient(userId, res);
+        }
     }, HEARTBEAT_MS);
 
+    heartbeat.unref?.();
+    heartbeats.set(res, heartbeat);
+
     const cleanup = () => {
-        clearInterval(heartbeat);
-        unsubscribe(userId, res);
+        cleanupClient(userId, res);
     };
 
     res.on("close", cleanup);
+    res.on("error", cleanup);
 
     return cleanup;
 };
@@ -76,9 +139,12 @@ const pushToUser = (userId, event, payload) => {
 
     try {
         const set = clients.get(userId);
+        const safe = safePayload(event, payload);
 
         for (const res of set) {
-            writeEvent(res, event, payload);
+            if (!writeEvent(res, event, safe)) {
+                cleanupClient(userId, res);
+            }
         }
     } catch {
         // Best-effort push only.
@@ -89,7 +155,7 @@ const pushToUser = (userId, event, payload) => {
 const pushConversation = (userId, conversationId, message) => {
     pushToUser(userId, "conversation", {
         conversationId,
-        message
+        at: new Date().toISOString()
     });
 };
 

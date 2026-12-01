@@ -237,7 +237,7 @@ function Advertisements() {
                             onBlur={handleBlur}
                             maxLength={500}
                             error={fieldErrors.image}
-                            placeholder="https://..."
+                            placeholder="Link to product details"
                         />
 
                         <div className="grid gap-4 sm:grid-cols-2">

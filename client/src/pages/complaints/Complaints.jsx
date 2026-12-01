@@ -187,7 +187,7 @@ function Complaints() {
                             label="Subject"
                             id="subject"
                             name="subject"
-                            placeholder="e.g. Provider did not show up"
+                            placeholder="Complaint title"
                             value={values.subject}
                             onChange={handleChange}
                             onBlur={handleBlur}

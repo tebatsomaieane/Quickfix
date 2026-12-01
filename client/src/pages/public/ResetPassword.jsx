@@ -8,12 +8,11 @@ import Logo from "../../components/ui/Logo";
 import AuthShell from "../../components/auth/AuthShell";
 import useFormValidation from "../../hooks/useFormValidation";
 import { rules } from "../../lib/validation";
-import resetImage from "../../assets/cleaner2.jpg";
 
 const HIGHLIGHTS = [
-    "Secure new password in two taps",
-    "Your requests, offers and jobs stay untouched",
-    "Log in straight after you're done"
+    "Choose a strong new password",
+    "Your requests, offers and jobs stay unchanged",
+    "Sign in with your new password"
 ];
 
 const SCHEMA = {
@@ -100,9 +99,6 @@ function ResetPassword() {
 
     return (
         <AuthShell
-            image={resetImage}
-            imageSeed="Focused provider getting back to work"
-            imageIcon="sparkles"
             eyebrow="Almost there — set a new password."
             highlights={HIGHLIGHTS}
         >
@@ -141,7 +137,7 @@ function ResetPassword() {
                             id="email"
                             type="email"
                             name="email"
-                            placeholder="you@example.com"
+                            placeholder="Email address"
                             value={form.email}
                             onChange={handleChange}
                             onBlur={handleBlur}

@@ -184,7 +184,7 @@ function ProviderServices() {
                                                         min="0"
                                                         step="0.01"
                                                         disabled={!isChecked}
-                                                        placeholder="0.00"
+                                                        placeholder="Price"
                                                         aria-label={`Price for ${service.name} in LSL`}
                                                         value={entry?.price ?? ""}
                                                         onChange={(e) => handlePrice(service.id, e.target.value)}

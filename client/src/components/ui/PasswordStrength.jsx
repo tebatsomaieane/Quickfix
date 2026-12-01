@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- scorePassword is a pure helper reused by tests and by PasswordInput call sites */
 import { useMemo } from "react";
+import Icon from "./Icon";
 
 /**
  * Password strength meter with a live checklist.
@@ -107,7 +108,9 @@ export default function PasswordStrength({ value, id }) {
                                     : "bg-slate-200 text-slate-500"
                             }`}
                         >
-                            {check.met ? "✓" : ""}
+                            {check.met ? (
+                                <Icon name="check" className="h-2.5 w-2.5" />
+                            ) : null}
                         </span>
                         <span>{check.label}</span>
                         <span className="sr-only">

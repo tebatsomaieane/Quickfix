@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 
 const SOURCE = "src/lib/validation.js";
 const REGISTER = "src/pages/public/Register.jsx";
+const VERIFY_EMAIL = "src/pages/public/VerifyEmail.jsx";
 const HOOK = "src/hooks/useFormValidation.js";
 
 let failures = 0;
@@ -278,6 +279,7 @@ const run = () => {
     // --- integration --------------------------------------------------------
     console.log("\nintegration");
     const register = read(REGISTER);
+    const verifyEmail = read(VERIFY_EMAIL);
     const hook = read(HOOK);
 
     check("Register uses the shared hook", register.includes("useFormValidation"));
@@ -288,6 +290,10 @@ const run = () => {
     check("Register offers a password confirmation field", register.includes("confirm_password"));
     check("Register never posts the confirmation to the API", /password:\s*values\.password/.test(register) && !/confirm_password:\s*values\.confirm_password/.test(register));
     check("Register disables native validation so our messages are not duplicated", register.includes("noValidate"));
+    const restartBlock = verifyEmail.match(/if \(\s*code === "REGISTRATION_EXPIRED"[\s\S]*?\n            \}/)?.[0] || "";
+
+    check("Register sends a code before creating an account", register.includes("Send verification code") && register.includes("No account exists until it is confirmed."));
+    check("VerifyEmail keeps the pending registration after a wrong code", restartBlock.includes("REGISTRATION_ATTEMPTS_EXCEEDED") && !restartBlock.includes("REGISTRATION_REJECTED"));
     check("hook reads current values from its argument, not a render-time ref", !/valuesRef/.test(hook));
     check("hook revalidates a touched field on change", hook.includes("touched[name] || submitAttempted"));
     check("hook focuses the first invalid field", hook.includes("focusField"));
