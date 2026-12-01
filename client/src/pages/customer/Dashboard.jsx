@@ -48,7 +48,7 @@ function StoreCard({ ad, wide = false }) {
                         className="qf-img-zoom h-full w-full object-cover"
                     />
                     {ad.business_verified === "APPROVED" && (
-                        <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold text-emerald-600 shadow">
+                        <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold text-indigo-700 shadow">
                             <Icon
                                 name="checkBadge"
                                 className="h-3.5 w-3.5"
@@ -82,7 +82,7 @@ function PromotionCard({ promo, wide = false }) {
                 <h4 className="font-semibold text-slate-900">
                     {promo.title}
                 </h4>
-                <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-sm font-extrabold text-amber-700">
+                <span className="shrink-0 rounded-full bg-indigo-50 px-2.5 py-0.5 text-sm font-extrabold text-indigo-700 ring-1 ring-indigo-100">
                     {promo.discount}%
                 </span>
             </div>
@@ -258,22 +258,28 @@ function CustomerDashboard() {
                     </div>
 
                     <div className="w-full max-w-xs shrink-0">
-                        <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-slate-50/60 p-5">
-                            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-indigo-600 ring-1 ring-slate-200">
+                        <div className="relative flex h-full flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 p-5 text-white shadow-lg shadow-slate-900/10">
+                            <span
+                                className="pointer-events-none absolute -bottom-8 -right-6 text-white opacity-[0.07]"
+                                aria-hidden="true"
+                            >
+                                <Icon name={nextStep.icon} className="h-32 w-32" />
+                            </span>
+                            <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-indigo-200 ring-1 ring-white/20">
                                 <Icon name={nextStep.icon} className="h-5 w-5" />
                             </span>
-                            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                            <p className="relative mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-200">
                                 Next step
                             </p>
-                            <p className="mt-2 text-sm font-semibold text-slate-900">
+                            <p className="relative mt-2 text-sm font-semibold text-white">
                                 {nextStep.title}
                             </p>
-                            <p className="mt-1 text-sm leading-6 text-slate-600">
+                            <p className="relative mt-1 text-sm leading-6 text-slate-300">
                                 {nextStep.description}
                             </p>
                             <Link
                                 to={nextStep.to}
-                                className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-indigo-700 transition-colors hover:text-indigo-800"
+                                className="relative mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-indigo-300 transition-colors hover:text-white"
                             >
                                 {nextStep.cta}
                                 <Icon name="arrowRight" className="h-4 w-4" />

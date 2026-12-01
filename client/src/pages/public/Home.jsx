@@ -39,27 +39,22 @@ const OFFERING_TONES = {
         bar: "bg-indigo-500",
         link: "text-indigo-700"
     },
-    emerald: {
-        icon: "bg-slate-50 text-emerald-700 ring-slate-200",
-        bar: "bg-emerald-500",
-        link: "text-emerald-700"
-    },
-    amber: {
-        icon: "bg-slate-50 text-amber-700 ring-slate-200",
-        bar: "bg-amber-500",
-        link: "text-amber-700"
+    violet: {
+        icon: "bg-slate-50 text-violet-700 ring-slate-200",
+        bar: "bg-violet-500",
+        link: "text-violet-700"
     }
 };
 
 const STEP_TONES = [
     "bg-slate-50 text-indigo-700 ring-slate-200",
-    "bg-slate-50 text-emerald-700 ring-slate-200",
-    "bg-slate-50 text-amber-700 ring-slate-200"
+    "bg-slate-50 text-violet-700 ring-slate-200",
+    "bg-slate-50 text-indigo-700 ring-slate-200"
 ];
 
 const FEATURE_TONES = [
-    "bg-slate-50 text-amber-700 ring-slate-200",
-    "bg-slate-50 text-emerald-700 ring-slate-200",
+    "bg-slate-50 text-indigo-700 ring-slate-200",
+    "bg-slate-50 text-violet-700 ring-slate-200",
     "bg-slate-50 text-indigo-700 ring-slate-200"
 ];
 
@@ -75,7 +70,7 @@ const OFFERINGS = [
     },
     {
         icon: "shield",
-        tone: "emerald",
+        tone: "violet",
         kicker: "Verified network",
         to: "/customer/providers",
         title: "Find a provider",
@@ -84,7 +79,7 @@ const OFFERINGS = [
     },
     {
         icon: "building",
-        tone: "amber",
+        tone: "indigo",
         kicker: "Local commerce",
         to: "/customer/products",
         title: "Browse local stores",
@@ -387,8 +382,8 @@ function Home() {
                         <div className="max-w-3xl">
                             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-100">
                                 <span className="relative flex h-2 w-2">
-                                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-300 opacity-60" />
+                                    <span className="relative inline-flex h-2 w-2 rounded-full bg-indigo-300" />
                                 </span>
                                 Lesotho service marketplace
                             </span>
@@ -444,49 +439,49 @@ function Home() {
 
                         {stats.length > 0 && (
                             <Reveal delay={120} y={20}>
-                                <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white p-5 text-slate-900 shadow-2xl shadow-black/20">
+                                <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] p-5 shadow-2xl shadow-black/20 backdrop-blur-xl">
                                     <div
-                                        className="absolute inset-x-8 top-0 h-px bg-slate-200"
+                                        className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent"
                                         aria-hidden="true"
                                     />
 
-                                    <div className="flex items-start justify-between gap-4">
+                                    <div className="relative flex items-start justify-between gap-4">
                                         <div>
-                                            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                                            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-200">
                                                 Marketplace pulse
                                             </p>
-                                            <p className="mt-1 text-sm font-semibold text-slate-900">
+                                            <p className="mt-1 text-sm font-semibold text-white">
                                                 Live platform activity
                                             </p>
                                         </div>
-                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-indigo-600">
+                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-indigo-300">
                                             <Icon name="trendUp" className="h-4 w-4" />
                                         </span>
                                     </div>
 
-                                    <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200">
+                                    <dl className="relative mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10">
                                         {stats.map((stat) => (
                                             <div
                                                 key={stat.label}
-                                                className="bg-white px-4 py-5"
+                                                className="bg-slate-950/70 px-4 py-5"
                                             >
-                                                <dt className="text-2xl font-semibold tracking-tight text-slate-900">
+                                                <dt className="text-2xl font-semibold tracking-tight text-white">
                                                     <AnimatedValue
                                                         value={stat.value}
                                                         duration={1200}
                                                     />
                                                 </dt>
-                                                <dd className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                                                <dd className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
                                                     {stat.label}
                                                 </dd>
                                             </div>
                                         ))}
                                     </dl>
 
-                                    <div className="mt-4 flex items-start gap-2 text-xs leading-5 text-slate-500">
+                                    <div className="relative mt-4 flex items-start gap-2 text-xs leading-5 text-slate-300">
                                         <Icon
                                             name="shield"
-                                            className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600"
+                                            className="mt-0.5 h-4 w-4 shrink-0 text-indigo-300"
                                         />
                                         Every provider, review and completed job
                                         belongs to one verified marketplace.
@@ -650,7 +645,7 @@ function Home() {
                 <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-7 shadow-sm sm:p-10 lg:p-12">
                     <div className="grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:items-center">
                         <div>
-                            <SectionEyebrow className="text-amber-700">
+                            <SectionEyebrow className="text-indigo-600">
                                 For stores and cafes
                             </SectionEyebrow>
                             <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">

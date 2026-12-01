@@ -53,7 +53,6 @@ function BusinessDashboard() {
     const verificationGuidance = !profile
         ? {
               icon: "building",
-              tone: "text-indigo-700",
               title: "Complete your profile",
               description:
                   "Add your business details so customers can find and contact you."
@@ -61,28 +60,24 @@ function BusinessDashboard() {
         : {
                 APPROVED: {
                     icon: "checkBadge",
-                    tone: "text-emerald-700",
                     title: "Business verified",
                     description:
                         "Your business is approved. Keep products, adverts and promotions current."
                 },
                 REJECTED: {
                     icon: "alert",
-                    tone: "text-rose-700",
                     title: "Verification needs attention",
                     description:
                         "Update your business profile and resubmit it for review."
                 },
                 PENDING: {
                     icon: "clock",
-                    tone: "text-amber-700",
                     title: "Verification in review",
                     description:
                         "Keep your profile and listings ready while review is completed."
                 }
             }[verificationStatus] || {
                 icon: "clock",
-                tone: "text-amber-700",
                 title: "Verification in review",
                 description:
                     "Keep your profile and listings ready while review is completed."
@@ -159,27 +154,34 @@ function BusinessDashboard() {
                     </div>
 
                     <div className="w-full max-w-xs shrink-0">
-                        <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-slate-50/60 p-5">
+                        <div className="relative flex h-full flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 p-5 text-white shadow-lg shadow-slate-900/10">
                             <span
-                                className={`flex h-10 w-10 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 ${verificationGuidance.tone}`}
+                                className="pointer-events-none absolute -bottom-8 -right-6 text-white opacity-[0.07]"
+                                aria-hidden="true"
                             >
+                                <Icon
+                                    name={verificationGuidance.icon}
+                                    className="h-32 w-32"
+                                />
+                            </span>
+                            <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-indigo-200 ring-1 ring-white/20">
                                 <Icon
                                     name={verificationGuidance.icon}
                                     className="h-5 w-5"
                                 />
                             </span>
-                            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                            <p className="relative mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-200">
                                 Verification
                             </p>
-                            <p className="mt-2 text-sm font-semibold text-slate-900">
+                            <p className="relative mt-2 text-sm font-semibold text-white">
                                 {verificationGuidance.title}
                             </p>
-                            <p className="mt-1 text-sm leading-6 text-slate-600">
+                            <p className="relative mt-1 text-sm leading-6 text-slate-300">
                                 {verificationGuidance.description}
                             </p>
                             <Link
                                 to="/business/profile"
-                                className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-indigo-700 transition-colors hover:text-indigo-800"
+                                className="relative mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-indigo-300 transition-colors hover:text-white"
                             >
                                 Open business profile
                                 <Icon name="arrowRight" className="h-4 w-4" />
@@ -229,7 +231,7 @@ function BusinessDashboard() {
                                 icon="megaphone"
                                 label="Advertisements"
                                 value={analytics.advertisements.total}
-                                tone="amber"
+                                tone="violet"
                                 hint={`${analytics.advertisements.active} active`}
                                 className="h-full"
                             />
@@ -239,7 +241,7 @@ function BusinessDashboard() {
                                 icon="star"
                                 label="Promotions"
                                 value={analytics.promotions.total}
-                                tone="rose"
+                                tone="indigo"
                                 hint={`${analytics.promotions.active} active`}
                                 className="h-full"
                             />
@@ -249,7 +251,7 @@ function BusinessDashboard() {
                                 icon="users"
                                 label="Linked providers"
                                 value={analytics.linkedProviders}
-                                tone="emerald"
+                                tone="violet"
                                 hint="Connected to your business"
                                 className="h-full"
                             />

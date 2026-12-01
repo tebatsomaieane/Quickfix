@@ -1,42 +1,32 @@
 import Icon from "./Icon";
 import AnimatedValue from "../motion/AnimatedValue";
 
+const INDIGO = {
+    tile: "bg-slate-50 text-indigo-700 ring-slate-200",
+    bar: "bg-indigo-500",
+    watermark: "text-indigo-500"
+};
+
+const VIOLET = {
+    tile: "bg-slate-50 text-violet-700 ring-slate-200",
+    bar: "bg-violet-500",
+    watermark: "text-violet-500"
+};
+
+const SLATE = {
+    tile: "bg-slate-100 text-slate-700 ring-slate-200",
+    bar: "bg-slate-500",
+    watermark: "text-slate-500"
+};
+
 const TONES = {
-    indigo: {
-        tile: "bg-slate-50 text-indigo-700 ring-slate-200",
-        bar: "bg-indigo-500",
-        watermark: "text-indigo-500"
-    },
-    violet: {
-        tile: "bg-slate-50 text-violet-700 ring-slate-200",
-        bar: "bg-violet-500",
-        watermark: "text-violet-500"
-    },
-    emerald: {
-        tile: "bg-slate-50 text-emerald-700 ring-slate-200",
-        bar: "bg-emerald-500",
-        watermark: "text-emerald-500"
-    },
-    amber: {
-        tile: "bg-slate-50 text-amber-700 ring-slate-200",
-        bar: "bg-amber-500",
-        watermark: "text-amber-500"
-    },
-    rose: {
-        tile: "bg-slate-50 text-rose-700 ring-slate-200",
-        bar: "bg-rose-500",
-        watermark: "text-rose-500"
-    },
-    sky: {
-        tile: "bg-slate-50 text-sky-700 ring-slate-200",
-        bar: "bg-sky-500",
-        watermark: "text-sky-500"
-    },
-    slate: {
-        tile: "bg-slate-100 text-slate-700 ring-slate-200",
-        bar: "bg-slate-500",
-        watermark: "text-slate-500"
-    }
+    indigo: INDIGO,
+    violet: VIOLET,
+    emerald: INDIGO,
+    amber: INDIGO,
+    rose: INDIGO,
+    sky: INDIGO,
+    slate: SLATE
 };
 
 function StatCard({

@@ -96,14 +96,14 @@ function AdminDashboard() {
                   label: "Business verifications pending",
                   value: actions.businessPending,
                   to: "/admin/businesses",
-                  toneClass: "bg-slate-50 text-sky-700 ring-slate-200"
+                  toneClass: "bg-slate-50 text-violet-700 ring-slate-200"
               },
               {
                   icon: "bell",
                   label: "Open complaints",
                   value: actions.openComplaints,
                   to: "/admin/complaints",
-                  toneClass: "bg-slate-50 text-rose-700 ring-slate-200"
+                  toneClass: "bg-slate-50 text-indigo-700 ring-slate-200"
               }
           ]
         : [];
@@ -135,24 +135,30 @@ function AdminDashboard() {
                     </div>
 
                     <div className="w-full max-w-xs shrink-0">
-                        <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-slate-50/60 p-5">
-                            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-indigo-600 ring-1 ring-slate-200">
+                        <div className="relative flex h-full flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 p-5 text-white shadow-lg shadow-slate-900/10">
+                            <span
+                                className="pointer-events-none absolute -bottom-8 -right-6 text-white opacity-[0.07]"
+                                aria-hidden="true"
+                            >
+                                <Icon name="bell" className="h-32 w-32" />
+                            </span>
+                            <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-indigo-200 ring-1 ring-white/20">
                                 <Icon name="bell" className="h-5 w-5" />
                             </span>
-                            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                            <p className="relative mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-200">
                                 Needs attention
                             </p>
-                            <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+                            <p className="relative mt-2 text-3xl font-semibold tracking-tight text-white">
                                 {actionTotal}
                             </p>
-                            <p className="mt-1 text-sm leading-6 text-slate-600">
+                            <p className="relative mt-1 text-sm leading-6 text-slate-300">
                                 {actionTotal === 0
                                     ? "No pending verifications or complaints."
                                     : "Pending verifications or complaints are waiting for review."}
                             </p>
                             <a
                                 href="#action-center"
-                                className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-indigo-700 transition-colors hover:text-indigo-800"
+                                className="relative mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-indigo-300 transition-colors hover:text-white"
                             >
                                 Go to action center
                                 <Icon name="arrowRight" className="h-4 w-4" />
@@ -180,31 +186,31 @@ function AdminDashboard() {
                         icon="building"
                         label="Businesses"
                         value={stats.businesses}
-                        tone="sky"
+                        tone="indigo"
                     />
                     <StatCard
                         icon="file"
                         label="Requests"
                         value={stats.requests}
-                        tone="amber"
+                        tone="violet"
                     />
                     <StatCard
                         icon="briefcase"
                         label="Jobs"
                         value={stats.jobs}
-                        tone="emerald"
+                        tone="indigo"
                     />
                     <StatCard
                         icon="checkCircle"
                         label="Completed jobs"
                         value={stats.completedJobs}
-                        tone="sky"
+                        tone="violet"
                     />
                     <StatCard
                         icon="bell"
                         label="Open complaints"
                         value={stats.openComplaints}
-                        tone="rose"
+                        tone="indigo"
                     />
                     <StatCard
                         icon="megaphone"
@@ -270,7 +276,7 @@ function AdminDashboard() {
                 <div className="mt-10 rounded-2xl border border-slate-200 bg-white p-8 text-center">
                     <Icon
                         name="checkCircle"
-                        className="mx-auto h-10 w-10 text-green-500"
+                        className="mx-auto h-10 w-10 text-indigo-500"
                     />
                     <h2 className="mt-3 font-semibold text-slate-900">
                         You are all caught up

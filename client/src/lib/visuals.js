@@ -62,111 +62,17 @@ const SERVICE_ICONS = {
     "pest control": "shield"
 };
 
-const DEFAULT_CATEGORY_THEME = {
+const CATEGORY_THEME = {
     iconClass: "bg-slate-50 text-indigo-700 ring-slate-200",
     textClass: "text-indigo-700",
     barClass: "bg-indigo-500",
     surfaceClass: "bg-white"
 };
 
-const CATEGORY_THEMES = {
-    "home services": {
-        iconClass: "bg-slate-50 text-teal-700 ring-slate-200",
-        textClass: "text-teal-700",
-        barClass: "bg-teal-500",
-        surfaceClass: "bg-white"
-    },
-    "home and garden": {
-        iconClass: "bg-slate-50 text-teal-700 ring-slate-200",
-        textClass: "text-teal-700",
-        barClass: "bg-teal-500",
-        surfaceClass: "bg-white"
-    },
-    automotive: {
-        iconClass: "bg-slate-50 text-sky-700 ring-slate-200",
-        textClass: "text-sky-700",
-        barClass: "bg-sky-500",
-        surfaceClass: "bg-white"
-    },
-    technology: {
-        iconClass: "bg-slate-50 text-indigo-700 ring-slate-200",
-        textClass: "text-indigo-700",
-        barClass: "bg-indigo-500",
-        surfaceClass: "bg-white"
-    },
-    "beauty and personal care": {
-        iconClass: "bg-slate-50 text-rose-700 ring-slate-200",
-        textClass: "text-rose-700",
-        barClass: "bg-rose-500",
-        surfaceClass: "bg-white"
-    },
-    cleaning: {
-        iconClass: "bg-slate-50 text-emerald-700 ring-slate-200",
-        textClass: "text-emerald-700",
-        barClass: "bg-emerald-500",
-        surfaceClass: "bg-white"
-    },
-    construction: {
-        iconClass: "bg-slate-50 text-amber-700 ring-slate-200",
-        textClass: "text-amber-700",
-        barClass: "bg-amber-500",
-        surfaceClass: "bg-white"
-    },
-    repairs: {
-        iconClass: "bg-slate-50 text-violet-700 ring-slate-200",
-        textClass: "text-violet-700",
-        barClass: "bg-violet-500",
-        surfaceClass: "bg-white"
-    },
-    "professional services": {
-        iconClass: "bg-slate-50 text-slate-700 ring-slate-200",
-        textClass: "text-slate-700",
-        barClass: "bg-slate-500",
-        surfaceClass: "bg-white"
-    },
-    "gardening and landscaping": {
-        iconClass: "bg-slate-50 text-lime-700 ring-slate-200",
-        textClass: "text-lime-700",
-        barClass: "bg-lime-500",
-        surfaceClass: "bg-white"
-    },
-    "food and catering": {
-        iconClass: "bg-slate-50 text-orange-700 ring-slate-200",
-        textClass: "text-orange-700",
-        barClass: "bg-orange-500",
-        surfaceClass: "bg-white"
-    },
-    events: {
-        iconClass: "bg-slate-50 text-fuchsia-700 ring-slate-200",
-        textClass: "text-fuchsia-700",
-        barClass: "bg-fuchsia-500",
-        surfaceClass: "bg-white"
-    },
-    "health and wellness": {
-        iconClass: "bg-slate-50 text-cyan-700 ring-slate-200",
-        textClass: "text-cyan-700",
-        barClass: "bg-cyan-500",
-        surfaceClass: "bg-white"
-    },
-    education: {
-        iconClass: "bg-slate-50 text-blue-700 ring-slate-200",
-        textClass: "text-blue-700",
-        barClass: "bg-blue-500",
-        surfaceClass: "bg-white"
-    },
-    transport: {
-        iconClass: "bg-slate-50 text-zinc-700 ring-slate-200",
-        textClass: "text-zinc-700",
-        barClass: "bg-zinc-500",
-        surfaceClass: "bg-white"
-    }
-};
-
 export const getCategoryIcon = (category) =>
     CATEGORY_ICONS[slugify(category?.name)] || "grid";
 
-export const getCategoryTheme = (category) =>
-    CATEGORY_THEMES[slugify(category?.name)] || DEFAULT_CATEGORY_THEME;
+export const getCategoryTheme = () => CATEGORY_THEME;
 
 export const getServiceIcon = (service) =>
     SERVICE_ICONS[slugify(service?.name)] || "wrench";

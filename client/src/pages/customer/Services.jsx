@@ -147,7 +147,7 @@ function Services() {
                               } available`}
                     </span>
                     <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600">
-                        <Icon name="grid" className="h-3.5 w-3.5 text-emerald-600" />
+                        <Icon name="grid" className="h-3.5 w-3.5 text-indigo-600" />
                         {categories.length} categories
                     </span>
                     {activeCategory && (
@@ -254,7 +254,7 @@ function Services() {
                             {activeCategory ? ` in ${activeCategory.name}` : ""}
                         </p>
                         <span className="hidden items-center gap-1.5 text-xs font-medium text-slate-400 sm:inline-flex">
-                            <Icon name="shield" className="h-4 w-4 text-emerald-600" />
+                            <Icon name="shield" className="h-4 w-4 text-indigo-600" />
                             Provider profiles include history and reviews
                         </span>
                     </div>
