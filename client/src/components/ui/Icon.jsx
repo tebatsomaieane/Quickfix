@@ -48,6 +48,83 @@ const ICON_PATHS = {
             <path d="M14 5l5-2 2 2-2 5-3-3z" />
         </>
     ),
+    pipe: (
+        <>
+            <path d="M4 7h6a5 5 0 0 1 5 5v6" />
+            <path d="M4 4v6M12 20h6M15 17h6v3" />
+        </>
+    ),
+    paintRoller: (
+        <>
+            <rect x="3" y="4" width="12" height="6" rx="1.5" />
+            <path d="M15 7h3a2 2 0 0 1 2 2v3h-7V9" />
+            <path d="M12 12v4" />
+            <rect x="9" y="16" width="6" height="5" rx="1" />
+        </>
+    ),
+    hammer: (
+        <>
+            <path d="M14 3l7 7-3 3-7-7 3-3z" />
+            <path d="M11 7L3 15v6h6l8-8" />
+        </>
+    ),
+    leaf: (
+        <>
+            <path d="M20 4C11 4 4 9 4 16c0 2 2 4 4 4 8 0 12-7 12-16z" />
+            <path d="M4 20c2-6 7-10 13-12" />
+        </>
+    ),
+    droplets: (
+        <>
+            <path d="M12 3s-5 5.2-5 9a5 5 0 0 0 10 0c0-3.8-5-9-5-9z" />
+            <path d="M9 14a3 3 0 0 0 3 3" />
+        </>
+    ),
+    truck: (
+        <>
+            <path d="M3 6h11v10H3z" />
+            <path d="M14 10h4l3 3v3h-7z" />
+            <circle cx="7" cy="18" r="1.7" />
+            <circle cx="17.5" cy="18" r="1.7" />
+        </>
+    ),
+    network: (
+        <>
+            <rect x="9" y="3" width="6" height="5" rx="1" />
+            <rect x="3" y="16" width="6" height="5" rx="1" />
+            <rect x="15" y="16" width="6" height="5" rx="1" />
+            <path d="M12 8v4M6 16v-4h12v4" />
+        </>
+    ),
+    code: (
+        <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />
+    ),
+    headset: (
+        <>
+            <path d="M4 13a8 8 0 0 1 16 0" />
+            <path d="M4 13v4a2 2 0 0 0 2 2h2v-6H4zM20 13v4a2 2 0 0 1-2 2h-2v-6h4z" />
+            <path d="M18 19a3 3 0 0 1-3 3h-2" />
+        </>
+    ),
+    brush: (
+        <>
+            <path d="M15 3l6 6-3 3-6-6 3-3z" />
+            <path d="M12 6L4 14v6h6l8-8" />
+        </>
+    ),
+    hardHat: (
+        <>
+            <path d="M4 14a8 8 0 0 1 16 0" />
+            <path d="M3 14h18v4H3z" />
+            <path d="M9 6h6v5" />
+        </>
+    ),
+    utensils: (
+        <>
+            <path d="M7 3v8a2 2 0 0 0 4 0V3M9 11v10" />
+            <path d="M16 3v18M16 3c3 1 3 5 0 6" />
+        </>
+    ),
     bolt: <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />,
     broom: (
         <>
@@ -284,14 +361,16 @@ const ICON_PATHS = {
 };
 
 const STROKE_ICONS = new Set([
-    "home", "grid", "users", "user", "wrench", "tools", "bolt", "broom", "car",
-    "monitor", "scissors", "star", "location", "clock", "calendar",
-    "check", "checkCircle", "plus", "menu", "chevronRight", "arrowRight",
-    "bell", "mail", "chat", "file", "chart", "settings", "logout",
-    "search", "inbox", "briefcase", "shield", "megaphone", "building", "eye",
-    "heart", "sparkles", "phone", "send", "trendUp", "wallet", "checkBadge",
-    "layers", "plug", "filter", "arrowLeft", "thumbsUp", "trash", "image",
-    "alert", "x", "more", "chevronDown", "trendDown", "walletCredit"
+    "home", "grid", "users", "user", "wrench", "tools", "pipe", "paintRoller",
+    "hammer", "leaf", "droplets", "truck", "network", "code", "headset",
+    "brush", "hardHat", "utensils", "bolt", "broom", "car", "monitor",
+    "scissors", "star", "location", "clock", "calendar", "check",
+    "checkCircle", "plus", "menu", "chevronRight", "arrowRight", "bell",
+    "mail", "chat", "file", "chart", "settings", "logout", "search", "inbox",
+    "briefcase", "shield", "megaphone", "building", "eye", "heart", "sparkles",
+    "phone", "send", "trendUp", "wallet", "checkBadge", "layers", "plug",
+    "filter", "arrowLeft", "thumbsUp", "trash", "image", "alert", "x", "more",
+    "chevronDown", "trendDown", "walletCredit"
 ]);
 
 function Icon({ name, className = "h-5 w-5" }) {

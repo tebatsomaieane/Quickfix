@@ -6,7 +6,11 @@ import Input from "../../components/ui/Input";
 import Spinner from "../../components/ui/Spinner";
 import EmptyState from "../../components/ui/EmptyState";
 import Icon from "../../components/ui/Icon";
-import { getCategoryIcon, getServiceIcon } from "../../lib/visuals";
+import {
+    getCategoryIcon,
+    getCategoryTheme,
+    getServiceIcon
+} from "../../lib/visuals";
 
 function Services() {
     const navigate = useNavigate();
@@ -68,76 +72,155 @@ function Services() {
     const activeCategory = categories.find(
         (category) => category.id === activeCategoryId
     );
+    const activeTheme = getCategoryTheme(activeCategory || { name: "" });
 
     return (
         <div>
-            <div className="flex flex-wrap items-end justify-between gap-5">
-                <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-600">
-                        Catalogue
-                    </p>
-                    <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
-                        {activeCategory ? activeCategory.name : "Services"}
-                    </h1>
-                    <p className="mt-2 text-sm text-slate-600">
-                        Choose a service to see providers available for the
-                        work.
-                    </p>
-                </div>
-                <div className="w-full max-w-xs">
-                    <div className="relative">
-                        <Icon
-                            name="search"
-                            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                        />
-                        <Input
-                            type="search"
-                            placeholder="Search services"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            aria-label="Search services"
-                            className="pl-9"
-                        />
+            <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                <div
+                    className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-indigo-100/80 blur-3xl"
+                    aria-hidden="true"
+                />
+                <div
+                    className="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-emerald-100/60 blur-3xl"
+                    aria-hidden="true"
+                />
+
+                <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                    <div className="max-w-2xl">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-600">
+                            Service catalogue
+                        </p>
+                        <div className="mt-4 flex items-start gap-4">
+                            <span
+                                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ring-1 ${activeTheme.iconClass}`}
+                            >
+                                <Icon
+                                    name={
+                                        activeCategory
+                                            ? getCategoryIcon(activeCategory)
+                                            : "grid"
+                                    }
+                                    className="h-6 w-6"
+                                />
+                            </span>
+                            <div>
+                                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+                                    {activeCategory
+                                        ? activeCategory.name
+                                        : "Services"}
+                                </h1>
+                                <p className="mt-2 text-sm leading-6 text-slate-600">
+                                    {activeCategory?.description ||
+                                        "Choose a service to see providers available for the work."}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="w-full max-w-xs">
+                        <div className="relative">
+                            <Icon
+                                name="search"
+                                className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                            />
+                            <Input
+                                type="search"
+                                placeholder="Search services"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                aria-label="Search services"
+                                className="pl-9"
+                            />
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div className="qf-snap-x qf-rail-fade-x mt-8 flex gap-2.5 overflow-x-auto pb-2">
+                <div className="relative mt-6 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-5">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600">
+                        <Icon name="layers" className="h-3.5 w-3.5 text-indigo-600" />
+                        {loading
+                            ? "Loading catalogue"
+                            : `${services.length} ${
+                                  services.length === 1 ? "service" : "services"
+                              } available`}
+                    </span>
+                    <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600">
+                        <Icon name="grid" className="h-3.5 w-3.5 text-emerald-600" />
+                        {categories.length} categories
+                    </span>
+                    {activeCategory && (
+                        <button
+                            type="button"
+                            onClick={() => navigate("/customer/services")}
+                            className="qf-tap-sm inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-100"
+                        >
+                            <Icon name="x" className="h-3.5 w-3.5" />
+                            Clear category
+                        </button>
+                    )}
+                </div>
+            </section>
+
+            <div className="qf-snap-x qf-rail-fade-x mt-6 flex gap-2.5 overflow-x-auto pb-2">
                 <button
                     type="button"
                     onClick={() => navigate("/customer/services")}
                     className={[
-                        "qf-snap-item qf-tap-sm inline-flex shrink-0 items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium transition",
+                        "qf-snap-item qf-tap-sm inline-flex shrink-0 items-center gap-2.5 rounded-xl border px-4 py-2.5 text-sm font-medium transition",
                         !activeCategoryId
-                            ? "border-indigo-200 bg-indigo-50 text-indigo-700"
+                            ? "border-indigo-200 bg-white text-slate-900 shadow-sm ring-1 ring-indigo-100"
                             : "border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:text-indigo-700"
                     ].join(" ")}
                 >
-                    <Icon name="grid" className="h-4 w-4" />
+                    <span
+                        className={[
+                            "flex h-7 w-7 items-center justify-center rounded-lg",
+                            !activeCategoryId
+                                ? "bg-indigo-50 text-indigo-700"
+                                : "bg-slate-100 text-slate-500"
+                        ].join(" ")}
+                    >
+                        <Icon name="grid" className="h-4 w-4" />
+                    </span>
                     All services
                 </button>
 
-                {categories.map((category) => (
-                    <button
-                        key={category.id}
-                        type="button"
-                        onClick={() =>
-                            navigate(`/customer/services/${category.id}`)
-                        }
-                        className={[
-                            "qf-snap-item qf-tap-sm inline-flex shrink-0 items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium transition",
-                            activeCategoryId === category.id
-                                ? "border-indigo-200 bg-indigo-50 text-indigo-700"
-                                : "border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:text-indigo-700"
-                        ].join(" ")}
-                    >
-                        <Icon
-                            name={getCategoryIcon(category)}
-                            className="h-4 w-4"
-                        />
-                        {category.name}
-                    </button>
-                ))}
+                {categories.map((category) => {
+                    const theme = getCategoryTheme(category);
+                    const active = activeCategoryId === category.id;
+
+                    return (
+                        <button
+                            key={category.id}
+                            type="button"
+                            onClick={() =>
+                                navigate(`/customer/services/${category.id}`)
+                            }
+                            className={[
+                                "qf-snap-item qf-tap-sm inline-flex shrink-0 items-center gap-2.5 rounded-xl border px-4 py-2.5 text-sm font-medium transition",
+                                active
+                                    ? "border-slate-200 bg-white text-slate-900 shadow-sm ring-1 ring-slate-900/5"
+                                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
+                            ].join(" ")}
+                        >
+                            <span
+                                className={[
+                                    "flex h-7 w-7 items-center justify-center rounded-lg",
+                                    active
+                                        ? theme.iconClass
+                                        : "bg-slate-100 text-slate-500"
+                                ].join(" ")}
+                            >
+                                <Icon
+                                    name={getCategoryIcon(category)}
+                                    className="h-4 w-4"
+                                />
+                            </span>
+                            {category.name}
+                        </button>
+                    );
+                })}
             </div>
 
             {loading ? (
@@ -153,62 +236,90 @@ function Services() {
                 />
             ) : (
                 <>
-                    <p className="mb-5 mt-7 text-sm text-slate-600">
-                        <strong className="font-semibold text-slate-900">
-                            {services.length}
-                        </strong>{" "}
-                        {services.length === 1 ? "service" : "services"} available
-                        {activeCategory ? ` in ${activeCategory.name}` : ""}
-                    </p>
+                    <div className="mb-5 mt-7 flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-sm text-slate-600">
+                            <strong className="font-semibold text-slate-900">
+                                {services.length}
+                            </strong>{" "}
+                            {services.length === 1 ? "service" : "services"}{" "}
+                            available
+                            {activeCategory ? ` in ${activeCategory.name}` : ""}
+                        </p>
+                        <span className="hidden items-center gap-1.5 text-xs font-medium text-slate-400 sm:inline-flex">
+                            <Icon name="shield" className="h-4 w-4 text-emerald-600" />
+                            Provider profiles include history and reviews
+                        </span>
+                    </div>
 
                     <div className="qf-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {services.map((service, index) => (
-                            <button
-                                key={service.id}
-                                type="button"
-                                style={{ "--qf-i": index % 8 }}
-                                onClick={() =>
-                                    navigate(
-                                        `/customer/providers?service_id=${service.id}`
-                                    )
-                                }
-                                className="group text-left"
-                            >
-                                <Card
-                                    hover
-                                    className="flex h-full flex-col p-6 transition hover:border-indigo-200"
+                        {services.map((service, index) => {
+                            const theme = getCategoryTheme({
+                                name: service.category_name
+                            });
+
+                            return (
+                                <button
+                                    key={service.id}
+                                    type="button"
+                                    style={{ "--qf-i": index % 8 }}
+                                    onClick={() =>
+                                        navigate(
+                                            `/customer/providers?service_id=${service.id}`
+                                        )
+                                    }
+                                    className="group text-left"
                                 >
-                                    <div className="flex items-start justify-between gap-3">
-                                        <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-indigo-600">
-                                            <Icon
-                                                name={getServiceIcon(service)}
-                                                className="h-5 w-5"
-                                            />
-                                        </span>
-                                        {service.category_name && (
-                                            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
-                                                {service.category_name}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <h3 className="mt-7 font-semibold text-slate-900">
-                                        {service.name}
-                                    </h3>
-                                    {service.description && (
-                                        <p className="mt-2 flex-1 text-sm leading-6 text-slate-600 line-clamp-2">
-                                            {service.description}
-                                        </p>
-                                    )}
-                                    <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600">
-                                        Find providers
-                                        <Icon
-                                            name="arrowRight"
-                                            className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                                    <Card
+                                        hover
+                                        className="relative flex h-full flex-col overflow-hidden p-6 transition hover:border-indigo-200"
+                                    >
+                                        <span
+                                            className={`absolute inset-x-0 top-0 h-0.5 ${theme.barClass}`}
+                                            aria-hidden="true"
                                         />
-                                    </span>
-                                </Card>
-                            </button>
-                        ))}
+
+                                        <div className="flex items-start justify-between gap-3">
+                                            <span
+                                                className={`flex h-12 w-12 items-center justify-center rounded-xl ring-1 ${theme.iconClass}`}
+                                            >
+                                                <Icon
+                                                    name={getServiceIcon(service)}
+                                                    className="h-5 w-5"
+                                                />
+                                            </span>
+                                            <span className="text-[11px] font-semibold tabular-nums tracking-[0.16em] text-slate-300">
+                                                {String(index + 1).padStart(2, "0")}
+                                            </span>
+                                        </div>
+
+                                        <h3 className="mt-7 font-semibold tracking-tight text-slate-900">
+                                            {service.name}
+                                        </h3>
+                                        {service.description && (
+                                            <p className="mt-2 flex-1 text-sm leading-6 text-slate-600 line-clamp-2">
+                                                {service.description}
+                                            </p>
+                                        )}
+
+                                        <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                                            <span
+                                                className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${theme.iconClass}`}
+                                            >
+                                                {service.category_name ||
+                                                    "General service"}
+                                            </span>
+                                            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700">
+                                                View providers
+                                                <Icon
+                                                    name="arrowRight"
+                                                    className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                                                />
+                                            </span>
+                                        </div>
+                                    </Card>
+                                </button>
+                            );
+                        })}
                     </div>
                 </>
             )}

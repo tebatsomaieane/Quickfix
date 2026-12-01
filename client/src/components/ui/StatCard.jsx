@@ -2,13 +2,41 @@ import Icon from "./Icon";
 import AnimatedValue from "../motion/AnimatedValue";
 
 const TONES = {
-    indigo: "bg-indigo-50 text-indigo-600",
-    violet: "bg-violet-50 text-violet-600",
-    emerald: "bg-emerald-50 text-emerald-600",
-    amber: "bg-amber-50 text-amber-600",
-    rose: "bg-rose-50 text-rose-600",
-    sky: "bg-sky-50 text-sky-600",
-    slate: "bg-slate-100 text-slate-600"
+    indigo: {
+        tile: "bg-indigo-50 text-indigo-700 ring-indigo-100",
+        bar: "bg-indigo-500",
+        watermark: "text-indigo-500"
+    },
+    violet: {
+        tile: "bg-violet-50 text-violet-700 ring-violet-100",
+        bar: "bg-violet-500",
+        watermark: "text-violet-500"
+    },
+    emerald: {
+        tile: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+        bar: "bg-emerald-500",
+        watermark: "text-emerald-500"
+    },
+    amber: {
+        tile: "bg-amber-50 text-amber-700 ring-amber-100",
+        bar: "bg-amber-500",
+        watermark: "text-amber-500"
+    },
+    rose: {
+        tile: "bg-rose-50 text-rose-700 ring-rose-100",
+        bar: "bg-rose-500",
+        watermark: "text-rose-500"
+    },
+    sky: {
+        tile: "bg-sky-50 text-sky-700 ring-sky-100",
+        bar: "bg-sky-500",
+        watermark: "text-sky-500"
+    },
+    slate: {
+        tile: "bg-slate-100 text-slate-700 ring-slate-200",
+        bar: "bg-slate-500",
+        watermark: "text-slate-500"
+    }
 };
 
 function StatCard({ icon, label, value, tone = "indigo", hint, className = "" }) {
@@ -17,13 +45,24 @@ function StatCard({ icon, label, value, tone = "indigo", hint, className = "" })
     return (
         <div
             className={[
-                "qf-lift group relative rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5",
+                "qf-lift group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5",
                 className
             ].join(" ")}
         >
-            <div className="flex items-center gap-2.5 sm:gap-3">
+            <span
+                className={`absolute inset-x-0 top-0 h-0.5 ${toneStyles.bar}`}
+                aria-hidden="true"
+            />
+            <span
+                className={`pointer-events-none absolute -bottom-4 -right-3 opacity-[0.055] ${toneStyles.watermark}`}
+                aria-hidden="true"
+            >
+                <Icon name={icon} className="h-24 w-24" />
+            </span>
+
+            <div className="relative flex items-center gap-2.5 sm:gap-3">
                 <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-12 sm:w-12 ${toneStyles}`}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 sm:h-12 sm:w-12 ${toneStyles.tile}`}
                 >
                     <Icon name={icon} className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
                 </span>
@@ -37,7 +76,7 @@ function StatCard({ icon, label, value, tone = "indigo", hint, className = "" })
                 </div>
             </div>
             {hint && (
-                <p className="mt-2 truncate text-[11px] text-slate-400 sm:text-xs">
+                <p className="relative mt-2 truncate text-[11px] text-slate-400 sm:text-xs">
                     {hint}
                 </p>
             )}

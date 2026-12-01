@@ -533,6 +533,15 @@ body {
     background-size: 22px 22px;
 }
 
+.qf-grid-lines {
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+    background-size: 54px 54px;
+    -webkit-mask-image: radial-gradient(ellipse at top left, #000 12%, transparent 76%);
+    mask-image: radial-gradient(ellipse at top left, #000 12%, transparent 76%);
+}
+
 /* ---------- Motion primitives (used by Reveal / PageFade components) ---------- */
 .qf-reveal-pre {
     opacity: 0;

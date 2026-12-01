@@ -19,13 +19,13 @@ const ROLE_OPTIONS = [
 const ROLE_EYEBROWS = {
     CUSTOMER: "Request any service, close to home.",
     PROVIDER: "Turn your skill into a steady income.",
-    BUSINESS_OWNER: "Put your store or café on the map."
+    BUSINESS_OWNER: "Put your store or cafe on the map."
 };
 
 const HIGHLIGHTS = [
     "Choose the account type that matches your work",
     "Providers are verified before offering services",
-    "Stores and cafés can advertise products"
+    "Stores and cafes can advertise products"
 ];
 
 const INITIAL_VALUES = {
