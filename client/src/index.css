@@ -127,8 +127,8 @@ video {
 /* Brand glow overlays used by layouts */
 .qf-page-glow {
     background:
-        radial-gradient(46rem 26rem at 110% -12%, rgba(99, 102, 241, 0.13), transparent 60%),
-        radial-gradient(40rem 24rem at -15% 22%, rgba(168, 85, 247, 0.1), transparent 60%),
+        radial-gradient(46rem 26rem at 110% -12%, rgba(15, 23, 42, 0.045), transparent 60%),
+        radial-gradient(40rem 24rem at -15% 22%, rgba(15, 23, 42, 0.03), transparent 60%),
         #f8fafc;
 }
 
@@ -461,10 +461,10 @@ body {
 
 @media (hover: hover) and (pointer: fine) {
     .qf-lift:hover {
-        transform: translateY(-4px);
-        border-color: rgba(99, 102, 241, 0.28);
-        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1),
-            0 4px 16px rgba(99, 102, 241, 0.12);
+        transform: translateY(-3px);
+        border-color: rgba(15, 23, 42, 0.16);
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08),
+            0 4px 16px rgba(15, 23, 42, 0.05);
     }
 }
 

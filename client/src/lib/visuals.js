@@ -63,102 +63,102 @@ const SERVICE_ICONS = {
 };
 
 const DEFAULT_CATEGORY_THEME = {
-    iconClass: "bg-indigo-50 text-indigo-700 ring-indigo-100",
+    iconClass: "bg-slate-50 text-indigo-700 ring-slate-200",
     textClass: "text-indigo-700",
     barClass: "bg-indigo-500",
-    surfaceClass: "from-indigo-50/80 via-white to-white"
+    surfaceClass: "bg-white"
 };
 
 const CATEGORY_THEMES = {
     "home services": {
-        iconClass: "bg-teal-50 text-teal-700 ring-teal-100",
+        iconClass: "bg-slate-50 text-teal-700 ring-slate-200",
         textClass: "text-teal-700",
         barClass: "bg-teal-500",
-        surfaceClass: "from-teal-50/80 via-white to-white"
+        surfaceClass: "bg-white"
     },
     "home and garden": {
-        iconClass: "bg-teal-50 text-teal-700 ring-teal-100",
+        iconClass: "bg-slate-50 text-teal-700 ring-slate-200",
         textClass: "text-teal-700",
         barClass: "bg-teal-500",
-        surfaceClass: "from-teal-50/80 via-white to-white"
+        surfaceClass: "bg-white"
     },
     automotive: {
-        iconClass: "bg-sky-50 text-sky-700 ring-sky-100",
+        iconClass: "bg-slate-50 text-sky-700 ring-slate-200",
         textClass: "text-sky-700",
         barClass: "bg-sky-500",
-        surfaceClass: "from-sky-50/80 via-white to-white"
+        surfaceClass: "bg-white"
     },
     technology: {
-        iconClass: "bg-indigo-50 text-indigo-700 ring-indigo-100",
+        iconClass: "bg-slate-50 text-indigo-700 ring-slate-200",
         textClass: "text-indigo-700",
         barClass: "bg-indigo-500",
-        surfaceClass: "from-indigo-50/80 via-white to-white"
+        surfaceClass: "bg-white"
     },
     "beauty and personal care": {
-        iconClass: "bg-rose-50 text-rose-700 ring-rose-100",
+        iconClass: "bg-slate-50 text-rose-700 ring-slate-200",
         textClass: "text-rose-700",
         barClass: "bg-rose-500",
-        surfaceClass: "from-rose-50/80 via-white to-white"
+        surfaceClass: "bg-white"
     },
     cleaning: {
-        iconClass: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+        iconClass: "bg-slate-50 text-emerald-700 ring-slate-200",
         textClass: "text-emerald-700",
         barClass: "bg-emerald-500",
-        surfaceClass: "from-emerald-50/80 via-white to-white"
+        surfaceClass: "bg-white"
     },
     construction: {
-        iconClass: "bg-amber-50 text-amber-700 ring-amber-100",
+        iconClass: "bg-slate-50 text-amber-700 ring-slate-200",
         textClass: "text-amber-700",
         barClass: "bg-amber-500",
-        surfaceClass: "from-amber-50/80 via-white to-white"
+        surfaceClass: "bg-white"
     },
     repairs: {
-        iconClass: "bg-violet-50 text-violet-700 ring-violet-100",
+        iconClass: "bg-slate-50 text-violet-700 ring-slate-200",
         textClass: "text-violet-700",
         barClass: "bg-violet-500",
-        surfaceClass: "from-violet-50/80 via-white to-white"
+        surfaceClass: "bg-white"
     },
     "professional services": {
-        iconClass: "bg-slate-100 text-slate-700 ring-slate-200",
+        iconClass: "bg-slate-50 text-slate-700 ring-slate-200",
         textClass: "text-slate-700",
         barClass: "bg-slate-500",
-        surfaceClass: "from-slate-100/80 via-white to-white"
+        surfaceClass: "bg-white"
     },
     "gardening and landscaping": {
-        iconClass: "bg-lime-50 text-lime-700 ring-lime-100",
+        iconClass: "bg-slate-50 text-lime-700 ring-slate-200",
         textClass: "text-lime-700",
         barClass: "bg-lime-500",
-        surfaceClass: "from-lime-50/80 via-white to-white"
+        surfaceClass: "bg-white"
     },
     "food and catering": {
-        iconClass: "bg-orange-50 text-orange-700 ring-orange-100",
+        iconClass: "bg-slate-50 text-orange-700 ring-slate-200",
         textClass: "text-orange-700",
         barClass: "bg-orange-500",
-        surfaceClass: "from-orange-50/80 via-white to-white"
+        surfaceClass: "bg-white"
     },
     events: {
-        iconClass: "bg-fuchsia-50 text-fuchsia-700 ring-fuchsia-100",
+        iconClass: "bg-slate-50 text-fuchsia-700 ring-slate-200",
         textClass: "text-fuchsia-700",
         barClass: "bg-fuchsia-500",
-        surfaceClass: "from-fuchsia-50/80 via-white to-white"
+        surfaceClass: "bg-white"
     },
     "health and wellness": {
-        iconClass: "bg-cyan-50 text-cyan-700 ring-cyan-100",
+        iconClass: "bg-slate-50 text-cyan-700 ring-slate-200",
         textClass: "text-cyan-700",
         barClass: "bg-cyan-500",
-        surfaceClass: "from-cyan-50/80 via-white to-white"
+        surfaceClass: "bg-white"
     },
     education: {
-        iconClass: "bg-blue-50 text-blue-700 ring-blue-100",
+        iconClass: "bg-slate-50 text-blue-700 ring-slate-200",
         textClass: "text-blue-700",
         barClass: "bg-blue-500",
-        surfaceClass: "from-blue-50/80 via-white to-white"
+        surfaceClass: "bg-white"
     },
     transport: {
-        iconClass: "bg-zinc-100 text-zinc-700 ring-zinc-200",
+        iconClass: "bg-slate-50 text-zinc-700 ring-slate-200",
         textClass: "text-zinc-700",
         barClass: "bg-zinc-500",
-        surfaceClass: "from-zinc-100/80 via-white to-white"
+        surfaceClass: "bg-white"
     }
 };
 

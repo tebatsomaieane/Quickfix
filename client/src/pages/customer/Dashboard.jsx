@@ -176,6 +176,34 @@ function CustomerDashboard() {
 
     const recentRequests = requests.slice(0, 5);
 
+    const nextStep =
+        openRequests.length > 0
+            ? {
+                  icon: "inbox",
+                  title: "Review your open requests",
+                  description:
+                      "Compare offers and choose a provider when you are ready.",
+                  to: "/customer/requests",
+                  cta: "View requests"
+              }
+            : activeJobs.length > 0
+              ? {
+                    icon: "briefcase",
+                    title: "Track your active job",
+                    description:
+                        "Keep messages, offers and job details in one place.",
+                    to: "/customer/jobs",
+                    cta: "Open jobs"
+                }
+              : {
+                    icon: "plus",
+                    title: "Start with a request",
+                    description:
+                        "Describe the work and receive offers from local providers.",
+                    to: "/customer/requests/new",
+                    cta: "Post a request"
+                };
+
     if (loading) {
         return <DashboardSkeleton />;
     }
@@ -191,19 +219,10 @@ function CustomerDashboard() {
 
     return (
         <div>
-            <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                <div
-                    className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-indigo-100/80 blur-3xl"
-                    aria-hidden="true"
-                />
-                <div
-                    className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-emerald-100/60 blur-3xl"
-                    aria-hidden="true"
-                />
-
-                <div className="relative flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
+            <section className="qf-rise relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                <div className="flex flex-col gap-7 lg:flex-row lg:items-stretch lg:justify-between">
                     <div className="max-w-2xl">
-                        <p className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-700">
+                        <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-600">
                             <Icon name="calendar" className="h-3.5 w-3.5" />
                             {new Date().toLocaleDateString("en-GB", {
                                 weekday: "long",
@@ -239,36 +258,40 @@ function CustomerDashboard() {
                     </div>
 
                     <div className="w-full max-w-xs shrink-0">
-                        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 p-5 text-white shadow-lg shadow-slate-900/10">
-                            <span
-                                className="pointer-events-none absolute -bottom-8 -right-6 text-white opacity-[0.07]"
-                                aria-hidden="true"
+                        <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-slate-50/60 p-5">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-indigo-600 ring-1 ring-slate-200">
+                                <Icon name={nextStep.icon} className="h-5 w-5" />
+                            </span>
+                            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                                Next step
+                            </p>
+                            <p className="mt-2 text-sm font-semibold text-slate-900">
+                                {nextStep.title}
+                            </p>
+                            <p className="mt-1 text-sm leading-6 text-slate-600">
+                                {nextStep.description}
+                            </p>
+                            <Link
+                                to={nextStep.to}
+                                className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-indigo-700 transition-colors hover:text-indigo-800"
                             >
-                                <Icon name="shield" className="h-32 w-32" />
-                            </span>
-                            <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
-                                <Icon name="shield" className="h-5 w-5" />
-                            </span>
-                            <p className="relative mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-200">
-                                Trusted marketplace
-                            </p>
-                            <p className="relative mt-2 text-sm leading-6 text-slate-200">
-                                Review offers, history and ratings before you
-                                hire a local provider.
-                            </p>
+                                {nextStep.cta}
+                                <Icon name="arrowRight" className="h-4 w-4" />
+                            </Link>
                         </div>
                     </div>
                 </div>
             </section>
 
             {/* Personal stats */}
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 lg:grid-cols-4">
+            <div className="qf-stagger mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 lg:grid-cols-4">
                 <StatCard
                     icon="file"
                     label="Total requests"
                     value={requests.length}
                     tone="indigo"
                     hint="All time"
+                    style={{ "--qf-i": 0 }}
                 />
                 <StatCard
                     icon="inbox"
@@ -276,6 +299,7 @@ function CustomerDashboard() {
                     value={openRequests.length}
                     tone="violet"
                     hint="Awaiting offers"
+                    style={{ "--qf-i": 1 }}
                 />
                 <StatCard
                     icon="briefcase"
@@ -283,6 +307,7 @@ function CustomerDashboard() {
                     value={activeJobs.length}
                     tone="emerald"
                     hint="In progress"
+                    style={{ "--qf-i": 2 }}
                 />
                 <StatCard
                     icon="checkCircle"
@@ -290,6 +315,7 @@ function CustomerDashboard() {
                     value={completed.length}
                     tone="sky"
                     hint="Jobs done"
+                    style={{ "--qf-i": 3 }}
                 />
             </div>
 
@@ -337,11 +363,35 @@ function CustomerDashboard() {
                 </div>
 
                 {summary && (
-                    <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-                        <StatCard icon="wrench" label="Services advertised" value={summary.services} tone="indigo" />
-                        <StatCard icon="inbox" label="Products advertised" value={summary.products} tone="amber" />
-                        <StatCard icon="users" label="Registered providers" value={summary.providers} tone="emerald" />
-                        <StatCard icon="building" label="Stores & cafes" value={summary.businesses} tone="violet" />
+                    <div className="qf-stagger mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                        <StatCard
+                            icon="wrench"
+                            label="Services advertised"
+                            value={summary.services}
+                            tone="indigo"
+                            style={{ "--qf-i": 0 }}
+                        />
+                        <StatCard
+                            icon="inbox"
+                            label="Products advertised"
+                            value={summary.products}
+                            tone="amber"
+                            style={{ "--qf-i": 1 }}
+                        />
+                        <StatCard
+                            icon="users"
+                            label="Registered providers"
+                            value={summary.providers}
+                            tone="emerald"
+                            style={{ "--qf-i": 2 }}
+                        />
+                        <StatCard
+                            icon="building"
+                            label="Stores & cafes"
+                            value={summary.businesses}
+                            tone="violet"
+                            style={{ "--qf-i": 3 }}
+                        />
                     </div>
                 )}
             </section>
@@ -362,10 +412,10 @@ function CustomerDashboard() {
                                     <Link
                                         key={category.id}
                                         to={`/customer/services/${category.id}`}
-                                        className={`qf-lift flex h-32 w-[11rem] shrink-0 flex-col rounded-2xl border border-slate-200 bg-gradient-to-br p-4 shadow-sm hover:border-slate-300 sm:w-44 ${theme.surfaceClass}`}
+                                        className="qf-lift group flex h-32 w-[11rem] shrink-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-slate-300 sm:w-44"
                                     >
                                         <span
-                                            className={`flex h-9 w-9 items-center justify-center rounded-lg ring-1 ${theme.iconClass}`}
+                                            className={`flex h-9 w-9 items-center justify-center rounded-lg ring-1 transition-transform duration-300 group-hover:scale-105 ${theme.iconClass}`}
                                         >
                                             <Icon
                                                 name={getCategoryIcon(category)}
@@ -397,7 +447,7 @@ function CustomerDashboard() {
                                     key={category.id}
                                     to={`/customer/services/${category.id}`}
                                     style={{ "--qf-i": index % 8 }}
-                                    className={`qf-lift group relative flex h-32 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br p-5 shadow-sm hover:border-slate-300 ${theme.surfaceClass}`}
+                                    className="qf-lift group relative flex h-32 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-slate-300"
                                 >
                                     <span
                                         className={`absolute inset-x-0 top-0 h-0.5 ${theme.barClass}`}
@@ -408,7 +458,7 @@ function CustomerDashboard() {
                                         className={`absolute right-5 top-5 h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 ${theme.textClass}`}
                                     />
                                     <span
-                                        className={`flex h-9 w-9 items-center justify-center rounded-lg ring-1 ${theme.iconClass}`}
+                                        className={`flex h-9 w-9 items-center justify-center rounded-lg ring-1 transition-transform duration-300 group-hover:scale-105 ${theme.iconClass}`}
                                     >
                                         <Icon
                                             name={getCategoryIcon(category)}

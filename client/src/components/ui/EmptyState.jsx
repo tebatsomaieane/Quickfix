@@ -2,9 +2,9 @@ import Icon from "./Icon";
 
 const TONES = {
     slate: "bg-slate-100 text-slate-500",
-    indigo: "bg-indigo-50 text-indigo-600",
-    emerald: "bg-emerald-50 text-emerald-600",
-    rose: "bg-rose-50 text-rose-600"
+    indigo: "bg-slate-100 text-indigo-600",
+    emerald: "bg-slate-100 text-emerald-600",
+    rose: "bg-slate-100 text-rose-600"
 };
 
 function EmptyState({
@@ -19,7 +19,7 @@ function EmptyState({
     return (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center sm:px-6 sm:py-16">
             <div
-                className={`animate-bounce-in mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl ${palette}`}
+                className={`qf-rise mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl ${palette}`}
             >
                 <Icon name={icon} className="h-6 w-6" aria-hidden="true" />
             </div>

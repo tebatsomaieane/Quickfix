@@ -3,32 +3,32 @@ import AnimatedValue from "../motion/AnimatedValue";
 
 const TONES = {
     indigo: {
-        tile: "bg-indigo-50 text-indigo-700 ring-indigo-100",
+        tile: "bg-slate-50 text-indigo-700 ring-slate-200",
         bar: "bg-indigo-500",
         watermark: "text-indigo-500"
     },
     violet: {
-        tile: "bg-violet-50 text-violet-700 ring-violet-100",
+        tile: "bg-slate-50 text-violet-700 ring-slate-200",
         bar: "bg-violet-500",
         watermark: "text-violet-500"
     },
     emerald: {
-        tile: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+        tile: "bg-slate-50 text-emerald-700 ring-slate-200",
         bar: "bg-emerald-500",
         watermark: "text-emerald-500"
     },
     amber: {
-        tile: "bg-amber-50 text-amber-700 ring-amber-100",
+        tile: "bg-slate-50 text-amber-700 ring-slate-200",
         bar: "bg-amber-500",
         watermark: "text-amber-500"
     },
     rose: {
-        tile: "bg-rose-50 text-rose-700 ring-rose-100",
+        tile: "bg-slate-50 text-rose-700 ring-slate-200",
         bar: "bg-rose-500",
         watermark: "text-rose-500"
     },
     sky: {
-        tile: "bg-sky-50 text-sky-700 ring-sky-100",
+        tile: "bg-slate-50 text-sky-700 ring-slate-200",
         bar: "bg-sky-500",
         watermark: "text-sky-500"
     },
@@ -39,11 +39,20 @@ const TONES = {
     }
 };
 
-function StatCard({ icon, label, value, tone = "indigo", hint, className = "" }) {
+function StatCard({
+    icon,
+    label,
+    value,
+    tone = "indigo",
+    hint,
+    className = "",
+    style
+}) {
     const toneStyles = TONES[tone] || TONES.indigo;
 
     return (
         <div
+            style={style}
             className={[
                 "qf-lift group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5",
                 className
@@ -62,7 +71,7 @@ function StatCard({ icon, label, value, tone = "indigo", hint, className = "" })
 
             <div className="relative flex items-center gap-2.5 sm:gap-3">
                 <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 sm:h-12 sm:w-12 ${toneStyles.tile}`}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 transition-transform duration-300 group-hover:scale-105 sm:h-12 sm:w-12 ${toneStyles.tile}`}
                 >
                     <Icon name={icon} className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
                 </span>

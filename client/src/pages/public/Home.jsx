@@ -35,32 +35,32 @@ const DISTRICTS = [
 
 const OFFERING_TONES = {
     indigo: {
-        icon: "bg-indigo-50 text-indigo-700 ring-indigo-100",
-        line: "from-indigo-500 via-violet-500 to-indigo-500",
+        icon: "bg-slate-50 text-indigo-700 ring-slate-200",
+        bar: "bg-indigo-500",
         link: "text-indigo-700"
     },
     emerald: {
-        icon: "bg-emerald-50 text-emerald-700 ring-emerald-100",
-        line: "from-emerald-500 via-teal-500 to-emerald-500",
+        icon: "bg-slate-50 text-emerald-700 ring-slate-200",
+        bar: "bg-emerald-500",
         link: "text-emerald-700"
     },
     amber: {
-        icon: "bg-amber-50 text-amber-700 ring-amber-100",
-        line: "from-amber-500 via-orange-500 to-amber-500",
+        icon: "bg-slate-50 text-amber-700 ring-slate-200",
+        bar: "bg-amber-500",
         link: "text-amber-700"
     }
 };
 
 const STEP_TONES = [
-    "bg-indigo-50 text-indigo-700 ring-indigo-100",
-    "bg-emerald-50 text-emerald-700 ring-emerald-100",
-    "bg-amber-50 text-amber-700 ring-amber-100"
+    "bg-slate-50 text-indigo-700 ring-slate-200",
+    "bg-slate-50 text-emerald-700 ring-slate-200",
+    "bg-slate-50 text-amber-700 ring-slate-200"
 ];
 
 const FEATURE_TONES = [
-    "bg-amber-50 text-amber-700 ring-amber-100",
-    "bg-emerald-50 text-emerald-700 ring-emerald-100",
-    "bg-indigo-50 text-indigo-700 ring-indigo-100"
+    "bg-slate-50 text-amber-700 ring-slate-200",
+    "bg-slate-50 text-emerald-700 ring-slate-200",
+    "bg-slate-50 text-indigo-700 ring-slate-200"
 ];
 
 const OFFERINGS = [
@@ -164,7 +164,7 @@ function CategoryCard({ category, index = 0, wide = false }) {
 
             <div className="flex items-start justify-between gap-3">
                 <span
-                    className={`flex h-11 w-11 items-center justify-center rounded-xl ring-1 ${theme.iconClass}`}
+                    className={`flex h-11 w-11 items-center justify-center rounded-xl ring-1 transition-transform duration-300 group-hover:scale-105 ${theme.iconClass}`}
                 >
                     <Icon
                         name={getCategoryIcon(category)}
@@ -217,13 +217,13 @@ function OfferingCard({ offering, wide = false }) {
             ].join(" ")}
         >
             <span
-                className={`absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r ${tone.line}`}
+                className={`absolute inset-x-0 top-0 h-0.5 ${tone.bar}`}
                 aria-hidden="true"
             />
 
             <div className="flex items-start justify-between gap-3">
                 <span
-                    className={`flex h-12 w-12 items-center justify-center rounded-xl ring-1 ${tone.icon}`}
+                    className={`flex h-12 w-12 items-center justify-center rounded-xl ring-1 transition-transform duration-300 group-hover:scale-105 ${tone.icon}`}
                 >
                     <Icon name={offering.icon} className="h-6 w-6" />
                 </span>
@@ -380,15 +380,7 @@ function Home() {
                 />
                 <div className="absolute inset-0 bg-slate-950/65" />
                 <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(2,6,23,0.97)_0%,rgba(2,6,23,0.88)_48%,rgba(2,6,23,0.55)_100%)]" />
-                <div className="qf-grid-lines pointer-events-none absolute inset-0 opacity-[0.22]" aria-hidden="true" />
-                <div
-                    className="pointer-events-none absolute -left-24 top-24 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl"
-                    aria-hidden="true"
-                />
-                <div
-                    className="pointer-events-none absolute -right-20 bottom-0 h-96 w-96 rounded-full bg-emerald-400/10 blur-3xl"
-                    aria-hidden="true"
-                />
+                <div className="qf-grid-lines pointer-events-none absolute inset-0 opacity-[0.16]" aria-hidden="true" />
 
                 <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
                     <div className="grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,0.65fr)] lg:items-end">
@@ -452,9 +444,9 @@ function Home() {
 
                         {stats.length > 0 && (
                             <Reveal delay={120} y={20}>
-                                <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] p-5 shadow-2xl shadow-black/20 backdrop-blur-xl">
+                                <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white p-5 text-slate-900 shadow-2xl shadow-black/20">
                                     <div
-                                        className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent"
+                                        className="absolute inset-x-8 top-0 h-px bg-slate-200"
                                         aria-hidden="true"
                                     />
 
@@ -463,22 +455,22 @@ function Home() {
                                             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
                                                 Marketplace pulse
                                             </p>
-                                            <p className="mt-1 text-sm font-medium text-white">
+                                            <p className="mt-1 text-sm font-semibold text-slate-900">
                                                 Live platform activity
                                             </p>
                                         </div>
-                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-emerald-300">
+                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-indigo-600">
                                             <Icon name="trendUp" className="h-4 w-4" />
                                         </span>
                                     </div>
 
-                                    <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10">
+                                    <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200">
                                         {stats.map((stat) => (
                                             <div
                                                 key={stat.label}
-                                                className="bg-slate-950/70 px-4 py-5"
+                                                className="bg-white px-4 py-5"
                                             >
-                                                <dt className="text-2xl font-semibold tracking-tight text-white">
+                                                <dt className="text-2xl font-semibold tracking-tight text-slate-900">
                                                     <AnimatedValue
                                                         value={stat.value}
                                                         duration={1200}
@@ -491,10 +483,10 @@ function Home() {
                                         ))}
                                     </dl>
 
-                                    <div className="mt-4 flex items-start gap-2 text-xs leading-5 text-slate-400">
+                                    <div className="mt-4 flex items-start gap-2 text-xs leading-5 text-slate-500">
                                         <Icon
                                             name="shield"
-                                            className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
+                                            className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600"
                                         />
                                         Every provider, review and completed job
                                         belongs to one verified marketplace.
@@ -655,17 +647,8 @@ function Home() {
                 id="for-businesses"
                 className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
             >
-                <div className="relative overflow-hidden rounded-[2rem] border border-[#e7ddcd] bg-[#f8f4ec] p-7 shadow-sm sm:p-10 lg:p-12">
-                    <div
-                        className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-amber-200/50 blur-3xl"
-                        aria-hidden="true"
-                    />
-                    <div
-                        className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-emerald-200/35 blur-3xl"
-                        aria-hidden="true"
-                    />
-
-                    <div className="relative grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:items-center">
+                <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-7 shadow-sm sm:p-10 lg:p-12">
+                    <div className="grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:items-center">
                         <div>
                             <SectionEyebrow className="text-amber-700">
                                 For stores and cafes
@@ -690,18 +673,19 @@ function Home() {
                                     as={Link}
                                     to="/login"
                                     variant="outline"
-                                    className="w-full border-[#d9cdb9] bg-white/60 text-slate-800 hover:border-[#c7b79e] hover:bg-white sm:w-auto"
+                                    className="w-full sm:w-auto"
                                 >
                                     Sign in as a business
                                 </Button>
                             </div>
                         </div>
 
-                        <div className="grid gap-3">
+                        <div className="qf-stagger grid gap-3">
                             {STORE_FEATURES.map((feature, index) => (
                                 <div
                                     key={feature.title}
-                                    className="group flex gap-4 rounded-2xl border border-white/80 bg-white/70 p-5 shadow-sm shadow-amber-900/[0.04] backdrop-blur"
+                                    style={{ "--qf-i": index }}
+                                    className="group flex gap-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition-colors hover:border-slate-300 hover:bg-white"
                                 >
                                     <span
                                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ${FEATURE_TONES[index % FEATURE_TONES.length]}`}
@@ -727,24 +711,20 @@ function Home() {
             </section>
 
             <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
-                <div className="relative overflow-hidden rounded-[2rem] border border-slate-800 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 px-6 py-14 text-center shadow-2xl shadow-slate-900/20 sm:px-12">
+                <div className="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white px-6 py-14 text-center shadow-sm sm:px-12">
                     <div
-                        className="qf-dots pointer-events-none absolute inset-0 opacity-20"
-                        aria-hidden="true"
-                    />
-                    <div
-                        className="pointer-events-none absolute left-1/2 top-0 h-72 w-96 -translate-x-1/2 rounded-full bg-indigo-500/20 blur-3xl"
+                        className="absolute inset-x-16 top-0 h-px bg-slate-200"
                         aria-hidden="true"
                     />
 
                     <div className="relative">
-                        <SectionEyebrow className="text-indigo-300">
+                        <SectionEyebrow className="text-indigo-600">
                             Ready when you are
                         </SectionEyebrow>
-                        <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+                        <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
                             Turn a local request into a completed job.
                         </h2>
-                        <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-slate-400">
+                        <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-slate-600">
                             Create your account, verify your email and start with
                             the work in front of you.
                         </p>
@@ -766,7 +746,7 @@ function Home() {
                                 as={Link}
                                 to="/login"
                                 variant="outline"
-                                className="w-full border-white/20 bg-white/5 text-white hover:border-white/35 hover:bg-white/10 sm:w-auto"
+                                className="w-full sm:w-auto"
                             >
                                 Sign in
                             </Button>

@@ -49,6 +49,45 @@ function BusinessDashboard() {
         return <DashboardSkeleton />;
     }
 
+    const verificationStatus = profile?.verification_status || "PENDING";
+    const verificationGuidance = !profile
+        ? {
+              icon: "building",
+              tone: "text-indigo-700",
+              title: "Complete your profile",
+              description:
+                  "Add your business details so customers can find and contact you."
+          }
+        : {
+                APPROVED: {
+                    icon: "checkBadge",
+                    tone: "text-emerald-700",
+                    title: "Business verified",
+                    description:
+                        "Your business is approved. Keep products, adverts and promotions current."
+                },
+                REJECTED: {
+                    icon: "alert",
+                    tone: "text-rose-700",
+                    title: "Verification needs attention",
+                    description:
+                        "Update your business profile and resubmit it for review."
+                },
+                PENDING: {
+                    icon: "clock",
+                    tone: "text-amber-700",
+                    title: "Verification in review",
+                    description:
+                        "Keep your profile and listings ready while review is completed."
+                }
+            }[verificationStatus] || {
+                icon: "clock",
+                tone: "text-amber-700",
+                title: "Verification in review",
+                description:
+                    "Keep your profile and listings ready while review is completed."
+            };
+
     return (
         <div>
             {error && (
@@ -65,19 +104,10 @@ function BusinessDashboard() {
                 </Card>
             )}
 
-            <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                <div
-                    className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-amber-100/70 blur-3xl"
-                    aria-hidden="true"
-                />
-                <div
-                    className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-indigo-100/60 blur-3xl"
-                    aria-hidden="true"
-                />
-
-                <div className="relative flex flex-col gap-6 lg:flex-row lg:items-stretch lg:justify-between">
+            <section className="qf-rise overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                <div className="flex flex-col gap-6 lg:flex-row lg:items-stretch lg:justify-between">
                     <div className="max-w-2xl">
-                        <p className="inline-flex items-center gap-2 rounded-full border border-amber-100 bg-amber-50/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-700">
+                        <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-600">
                             <Icon name="calendar" className="h-3.5 w-3.5" />
                             {new Date().toLocaleDateString("en-GB", {
                                 weekday: "long",
@@ -129,25 +159,31 @@ function BusinessDashboard() {
                     </div>
 
                     <div className="w-full max-w-xs shrink-0">
-                        <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950 p-5 text-white shadow-lg shadow-slate-900/10">
+                        <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-slate-50/60 p-5">
                             <span
-                                className="pointer-events-none absolute -bottom-8 -right-6 text-white opacity-[0.08]"
-                                aria-hidden="true"
+                                className={`flex h-10 w-10 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 ${verificationGuidance.tone}`}
                             >
-                                <Icon name="building" className="h-32 w-32" />
+                                <Icon
+                                    name={verificationGuidance.icon}
+                                    className="h-5 w-5"
+                                />
                             </span>
-                            <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
-                                <Icon name="building" className="h-5 w-5" />
-                            </span>
-                            <div className="relative mt-6">
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-200">
-                                    Business workspace
-                                </p>
-                                <p className="mt-2 text-sm leading-6 text-slate-200">
-                                    Keep your listings current so customers find
-                                    the right offers and products.
-                                </p>
-                            </div>
+                            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                                Verification
+                            </p>
+                            <p className="mt-2 text-sm font-semibold text-slate-900">
+                                {verificationGuidance.title}
+                            </p>
+                            <p className="mt-1 text-sm leading-6 text-slate-600">
+                                {verificationGuidance.description}
+                            </p>
+                            <Link
+                                to="/business/profile"
+                                className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-indigo-700 transition-colors hover:text-indigo-800"
+                            >
+                                Open business profile
+                                <Icon name="arrowRight" className="h-4 w-4" />
+                            </Link>
                         </div>
                     </div>
                 </div>
